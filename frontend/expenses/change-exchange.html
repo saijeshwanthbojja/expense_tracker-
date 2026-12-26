@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise - Hyperlocal Change Exchange, Safe Handshake & Daily Cash vs. UPI Split">
+    <title>Change Exchange | Spendwise</title>
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .cx-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+        }
+
+        .cx-banner-copy {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--ink-secondary);
+            font-size: 13px;
+        }
+
+        .cx-pill-safe {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .cx-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 960px) {
+            .cx-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 560px) {
+            .cx-kpis {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cx-kpi {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 16px 18px;
+        }
+
+        .cx-kpi-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .cx-kpi-value {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+        }
+
+        .cx-kpi-sub {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        /* Cash vs UPI Split Card */
+        .split-card {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .split-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .split-head h2 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .split-head p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .split-bar {
+            height: 10px;
+            border-radius: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            overflow: hidden;
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .split-seg-cash { background: var(--accent); transition: width 260ms var(--ease-out); }
+        .split-seg-upi { background: #5b9bd5; transition: width 260ms var(--ease-out); }
+        .split-seg-other { background: #7a8296; transition: width 260ms var(--ease-out); }
+
+        .split-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--ink-secondary);
+            margin-bottom: 16px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+            margin-right: 6px;
+        }
+
+        .quick-cash-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-chip {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+        }
+
+        .quick-chip:hover {
+            border-color: var(--accent-border);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .quick-inline-form {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .cx-input, .cx-select, .cx-textarea {
+            height: 34px;
+            padding: 0 10px;
+            border-radius: var(--radius-md);
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .cx-input:focus, .cx-select:focus, .cx-textarea:focus {
+            border-color: var(--line-active);
+        }
+
+        /* Main 2-Column Layout: Radar + Safe Handshake */
+        .cx-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .cx-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cx-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+        }
+
+        .cx-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .cx-panel-head h2 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .cx-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .mode-tabs {
+            display: inline-flex;
+            padding: 3px;
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            gap: 3px;
+        }
+
+        .mode-tab {
+            height: 30px;
+            padding: 0 12px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: var(--ink-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+        }
+
+        .mode-tab.active {
+            background: var(--bg-elevated);
+            color: var(--ink);
+        }
+
+        .radar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .radar-card {
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            transition: border-color 150ms var(--ease-out);
+        }
+
+        .radar-card:hover {
+            border-color: var(--line-active);
+        }
+
+        .radar-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .radar-owner {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-hub {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+        }
+
+        .badge-need {
+            background: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid rgba(217, 155, 38, 0.28);
+        }
+
+        .badge-have {
+            background: rgba(91, 155, 213, 0.14);
+            color: #7ab3e6;
+            border: 1px solid rgba(91, 155, 213, 0.28);
+        }
+
+        .badge-matched {
+            background: var(--bg-elevated);
+            color: var(--ink-secondary);
+            border: 1px solid var(--line-active);
+        }
+
+        .radar-amount {
+            font-size: 18px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            text-align: right;
+        }
+
+        .radar-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .denom-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .denom-pill {
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        .radar-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 8px;
+            border-top: 1px solid var(--line);
+        }
+
+        .btn-primary-sm {
+            height: 32px;
+            padding: 0 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--accent);
+            color: #0b1912;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 150ms var(--ease-out);
+        }
+
+        .btn-primary-sm:hover { opacity: 0.9; }
+        .btn-primary-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-ghost-sm {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-ghost-sm:hover {
+            color: var(--ink);
+            border-color: var(--line-active);
+        }
+
+        .btn-danger-sm {
+            height: 32px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: var(--danger-light);
+            border: 1px solid rgba(229, 72, 77, 0.3);
+            color: #ff8084;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Handshake Panel */
+        .handshake-empty {
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            background: var(--bg-base);
+            border: 1px dashed var(--line-active);
+            border-radius: var(--radius-lg);
+        }
+
+        .handshake-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-base);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+        }
+
+        .pin-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--accent-soft);
+            border: 1px solid var(--accent-border);
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        .pin-code {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: var(--accent);
+        }
+
+        .chat-log {
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+        }
+
+        .chat-msg {
+            font-size: 12px;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            color: var(--ink);
+        }
+
+        .chat-msg.system {
+            background: transparent;
+            color: var(--muted);
+            font-style: italic;
+            padding: 2px 4px;
+        }
+
+        .quick-msg-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pin-verify-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .pin-verify-row input {
+            flex: 1;
+            font-family: var(--font-mono);
+            letter-spacing: 0.18em;
+            text-align: center;
+        }
+
+        .cx-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line-active);
+            color: var(--ink);
+            font-size: 13px;
+            box-shadow: var(--shadow-lg);
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(8px);
+            transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+        }
+
+        .cx-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .cx-toast.error {
+            border-color: rgba(229, 72, 77, 0.45);
+            color: #ff9c9f;
+        }
+
+        .cx-toast.success {
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        /* Post Listing Modal */
+        .cx-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.64);
+            z-index: 250;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .cx-modal.active { display: flex; }
+
+        .cx-modal-card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--bg-card);
+            border: 1px solid var(--line-active);
+            border-radius: var(--radius-xl);
+            padding: 22px;
+        }
+
+        .cx-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .cx-field label {
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        .cx-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .history-list {
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="brand-title">spendwise</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link active"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link"><span>Budget Process</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                    <span>Signed in as</span>
+                    <strong class="user-name-display">Alex Explorer</strong>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Change exchange</h1>
+                <p>Hyperlocal P2P note swapping + unified daily Cash vs. UPI tracking</p>
+            </div>
+            <div class="page-top-actions">
+                <button type="button" class="quick-add-btn" id="btn-open-post-modal">
+                    <span>+ Post change listing</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mode & Zero-Custody Guardrail Banner -->
+        <section class="cx-banner" aria-label="Change exchange safety status">
+            <div class="cx-banner-copy">
+                <span class="cx-pill-safe">Offline P2P Only · Zero Custody</span>
+                <span>Spendwise matches verified peers and local anchor hubs. No digital money passes through our servers — inspect notes in person and verify the 4-digit PIN.</span>
+            </div>
+            <span class="badge badge-matched" id="api-mode-badge">Connecting...</span>
+        </section>
+
+        <!-- KPI Strip -->
+        <section class="cx-kpis" aria-label="Change exchange metrics">
+            <div class="cx-kpi">
+                <div class="cx-kpi-label">Today's cash spend</div>
+                <div class="cx-kpi-value" id="kpi-cash">₹0</div>
+                <div class="cx-kpi-sub" id="kpi-cash-pct">0% of today's spend</div>
+            </div>
+            <div class="cx-kpi">
+                <div class="cx-kpi-label">Today's UPI spend</div>
+                <div class="cx-kpi-value" id="kpi-upi">₹0</div>
+                <div class="cx-kpi-sub" id="kpi-upi-pct">0% of today's spend</div>
+            </div>
+            <div class="cx-kpi">
+                <div class="cx-kpi-label">Karma balance</div>
+                <div class="cx-kpi-value" id="kpi-karma">25 pts</div>
+                <div class="cx-kpi-sub" id="kpi-swaps">2 completed swaps</div>
+            </div>
+            <div class="cx-kpi">
+                <div class="cx-kpi-label">Active nearby pins</div>
+                <div class="cx-kpi-value" id="kpi-active">0</div>
+                <div class="cx-kpi-sub">30-min auto-expiry on peer pins</div>
+            </div>
+        </section>
+
+        <!-- Screen 3: Daily Cash vs UPI Split (Retention Hook) -->
+        <section class="split-card" aria-label="Daily Cash and UPI split logger">
+            <div class="split-head">
+                <div>
+                    <h2>Today's Cash vs. UPI Split</h2>
+                    <p>One-tap cash logging keeps your main Spendwise ledger accurate alongside UPI.</p>
+                </div>
+                <strong id="split-total" style="font-variant-numeric: tabular-nums; font-size: 16px;">Total: ₹0</strong>
+            </div>
+            <div class="split-bar" role="img" aria-label="Cash vs UPI spending proportion">
+                <div class="split-seg-cash" id="seg-cash" style="width: 0%;"></div>
+                <div class="split-seg-upi" id="seg-upi" style="width: 0%;"></div>
+                <div class="split-seg-other" id="seg-other" style="width: 0%;"></div>
+            </div>
+            <div class="split-legend">
+                <span><i class="legend-dot" style="background: var(--accent);"></i>Cash: <strong id="leg-cash">₹0</strong></span>
+                <span><i class="legend-dot" style="background: #5b9bd5;"></i>UPI / QR: <strong id="leg-upi">₹0</strong></span>
+                <span><i class="legend-dot" style="background: #7a8296;"></i>Card / Net Banking: <strong id="leg-other">₹0</strong></span>
+            </div>
+            <div class="quick-cash-row">
+                <span style="font-size: 12px; color: var(--muted);">Quick cash log:</span>
+                <button type="button" class="quick-chip" data-title="Auto Rickshaw" data-amount="40" data-cat="Travel">Auto ₹40</button>
+                <button type="button" class="quick-chip" data-title="Chai Stall" data-amount="20" data-cat="Food / grocery">Chai ₹20</button>
+                <button type="button" class="quick-chip" data-title="Metro Ticket" data-amount="30" data-cat="Travel">Metro ₹30</button>
+                <button type="button" class="quick-chip" data-title="Street Snacks" data-amount="50" data-cat="Food / grocery">Snacks ₹50</button>
+                <form class="quick-inline-form" id="quick-cash-form">
+                    <input type="text" class="cx-input" id="qc-title" placeholder="Cash item" style="width: 125px;" required>
+                    <input type="number" class="cx-input" id="qc-amount" placeholder="₹" min="1" max="50000" style="width: 78px;" required>
+                    <button type="submit" class="btn-primary-sm">Log Cash</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Main Split: Screen 1 (Change Radar) + Screen 2 (Safe Handshake) -->
+        <section class="cx-grid">
+            <!-- Screen 1: Change Radar -->
+            <div class="cx-panel">
+                <div class="cx-panel-head">
+                    <h2>Change Radar Map</h2>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn-ghost-sm" id="btn-simulate-arrival">+ Simulate Map Arrival</button>
+                        <button type="button" class="btn-ghost-sm" id="btn-refresh-radar">Refresh</button>
+                    </div>
+                </div>
+                <div class="radar-map-wrap" aria-label="Interactive hyperlocal change radar map">
+                    <svg id="radar-map-svg" class="radar-map-svg" viewBox="0 0 420 260" role="img" aria-label="Nearby change hubs and peers radar map"></svg>
+                    <div class="radar-map-legend">
+                        <span><i class="legend-dot" style="background: var(--accent);"></i>Anchor Hub</span>
+                        <span><i class="legend-dot" style="background: #5b9bd5;"></i>Has Change</span>
+                        <span><i class="legend-dot" style="background: var(--warning);"></i>Needs Change</span>
+                        <span><i class="legend-dot" style="background: #ededed;"></i>You (center)</span>
+                    </div>
+                    <div class="radar-map-caption">
+                        <span id="radar-map-selection">Tap any pin on the map to inspect or start a Safe Handshake.</span>
+                        <span id="radar-live-status" style="color: var(--accent);">Live alerts active</span>
+                    </div>
+                </div>
+                <div class="cx-toolbar">
+                    <div class="mode-tabs" role="tablist" aria-label="Listing mode filter">
+                        <button type="button" class="mode-tab active" data-mode="all">All</button>
+                        <button type="button" class="mode-tab" data-mode="have">Have Change</button>
+                        <button type="button" class="mode-tab" data-mode="need">Need Change</button>
+                    </div>
+                    <select id="distance-filter" class="cx-select" aria-label="Max distance filter">
+                        <option value="250">Within 250 m</option>
+                        <option value="500" selected>Within 500 m</option>
+                        <option value="1000">Within 1 km</option>
+                        <option value="all">All distances</option>
+                    </select>
+                </div>
+                <div class="radar-list" id="radar-list"></div>
+            </div>
+
+            <!-- Screen 2: Safe Handshake -->
+            <div class="cx-panel">
+                <div class="cx-panel-head">
+                    <h2>Safe Handshake</h2>
+                    <span class="badge badge-hub" id="handshake-status-pill">Ready</span>
+                </div>
+                <div id="handshake-container"></div>
+                <div class="history-list" id="recent-swaps"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Post Change Listing Modal -->
+    <div class="cx-modal" id="post-listing-modal" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
+        <div class="cx-modal-card">
+            <div class="cx-panel-head" style="margin-bottom: 12px;">
+                <h2 id="post-modal-title">Post Change Listing</h2>
+                <button type="button" class="btn-ghost-sm" id="btn-close-post-modal">Close</button>
+            </div>
+            <form id="post-listing-form">
+                <div class="cx-row-2">
+                    <div class="cx-field">
+                        <label for="pl-mode">I want to</label>
+                        <select id="pl-mode" class="cx-select">
+                            <option value="need">Need Change (give big note)</option>
+                            <option value="have">Have Change (supply small notes)</option>
+                        </select>
+                    </div>
+                    <div class="cx-field">
+                        <label for="pl-amount">Total amount (₹)</label>
+                        <select id="pl-amount" class="cx-select">
+                            <option value="100">₹100</option>
+                            <option value="200">₹200</option>
+                            <option value="500" selected>₹500</option>
+                            <option value="1000">₹1,000</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="cx-row-2">
+                    <div class="cx-field">
+                        <label for="pl-denom">Preferred small note</label>
+                        <select id="pl-denom" class="cx-select">
+                            <option value="10">₹10 notes</option>
+                            <option value="20">₹20 notes</option>
+                            <option value="50" selected>₹50 notes</option>
+                            <option value="100">₹100 notes</option>
+                        </select>
+                    </div>
+                    <div class="cx-field">
+                        <label for="pl-tip">Optional tip (₹0–₹50)</label>
+                        <input id="pl-tip" type="number" class="cx-input" min="0" max="50" value="0">
+                    </div>
+                </div>
+                <div class="cx-field">
+                    <label for="pl-spot">Public meeting spot</label>
+                    <input id="pl-spot" type="text" class="cx-input" placeholder="e.g., Main Gate Auto Stand, Canteen #1" required>
+                </div>
+                <div class="cx-field">
+                    <label for="pl-notes">Notes (optional)</label>
+                    <input id="pl-notes" type="text" class="cx-input" placeholder="e.g., Available for the next 20 mins">
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+                    <button type="button" class="btn-ghost-sm" id="btn-cancel-post-modal">Cancel</button>
+                    <button type="submit" class="btn-primary-sm">Publish (30 min expiry)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="cx-toast" id="cx-toast" role="status" aria-live="polite"></div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        (function () {
+            const API_BASE = '/api/change-exchange';
+            const LOCAL_STATE_KEY = 'spendwise_cx_fallback';
+
+            let useLocalFallback = false;
+            let currentMode = 'all';
+            let currentMaxDist = '500';
+            let activeMatch = null;
+            let listingsCache = [];
+            let statusCache = { karmaPoints: 25, completedSwaps: 2, recentCompleted: [] };
+            let lastEventId = 0;
+            let knownListingIds = new Set();
+            let newestListingId = null;
+
+            function notify(payload) {
+                if (window.SpendwiseNotify && typeof window.SpendwiseNotify.send === 'function') {
+                    window.SpendwiseNotify.send(payload);
+                } else {
+                    showToast(`${payload.title}${payload.body ? ' — ' + payload.body : ''}`, payload.level === 'danger' ? 'error' : payload.level === 'success' ? 'success' : 'info');
+                }
+            }
+
+            function showToast(msg, kind = 'info') {
+                if (window.SpendwiseNotify) {
+                    const level = kind === 'error' ? 'danger' : kind;
+                    window.SpendwiseNotify.send({
+                        title: msg,
+                        body: '',
+                        level,
+                        category: 'swap',
+                        href: '/change-exchange.html',
+                        native: false
+                    });
+                    return;
+                }
+                const el = document.getElementById('cx-toast');
+                el.textContent = msg;
+                el.className = `cx-toast show ${kind}`;
+                clearTimeout(window.__cxToastTimer);
+                window.__cxToastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+            }
+
+            function getCurrentUserName() {
+                try {
+                    const u = JSON.parse(localStorage.getItem('user') || '{}');
+                    if (u && u.name) return u.name;
+                } catch (e) {}
+                return 'Alex Explorer';
+            }
+
+            function formatDenoms(denoms) {
+                return Object.entries(denoms || {})
+                    .sort((a, b) => Number(b[0]) - Number(a[0]))
+                    .map(([d, c]) => `<span class="denom-pill">${c} × ₹${escapeHtml(d)}</span>`)
+                    .join('');
+            }
+
+            function formatRemaining(expiresAt) {
+                const ms = expiresAt - Date.now();
+                if (ms <= 0) return 'Expired';
+                const mins = Math.ceil(ms / 60000);
+                if (mins >= 60) {
+                    const hrs = Math.floor(mins / 60);
+                    return `${hrs}h ${mins % 60}m left`;
+                }
+                return `${mins}m left`;
+            }
+
+            // Offline fallback store (only used if server.js isn't running)
+            function loadLocalState() {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null');
+                    if (parsed && Array.isArray(parsed.listings)) return parsed;
+                } catch (e) {}
+                const now = Date.now();
+                const seeded = {
+                    karmaPoints: 25,
+                    completedSwaps: 2,
+                    matches: [],
+                    listings: [
+                        { id: 'hub-canteen', mode: 'have', ownerName: 'Main Block Canteen', verified: true, isAnchorHub: true, trustScore: 4.9, swapsCompleted: 142, amount: 500, denominations: { '100': 3, '50': 4 }, distanceMeters: 120, meetingSpot: 'Main Canteen Counter #2', tip: 0, notes: 'Breaking ₹500 notes into ₹100s & ₹50s.', status: 'active', createdAt: now, expiresAt: now + 6 * 3600000 },
+                        { id: 'hub-tea-stall', mode: 'have', ownerName: 'Raju Tea Stall', verified: true, isAnchorHub: true, trustScore: 4.8, swapsCompleted: 96, amount: 200, denominations: { '20': 5, '10': 10 }, distanceMeters: 210, meetingSpot: 'East Gate Tea Corner', tip: 0, notes: 'Plenty of ₹10 and ₹20 notes.', status: 'active', createdAt: now, expiresAt: now + 6 * 3600000 },
+                        { id: 'peer-ananya', mode: 'need', ownerName: 'Ananya R. (Campus ID)', verified: true, isAnchorHub: false, trustScore: 4.7, swapsCompleted: 11, amount: 500, denominations: { '100': 3, '50': 4 }, distanceMeters: 280, meetingSpot: 'Main Gate Auto Stand', tip: 5, notes: 'Need small notes for auto ride.', status: 'active', createdAt: now, expiresAt: now + 30 * 60000 }
+                    ]
+                };
+                localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(seeded));
+                return seeded;
+            }
+
+            function saveLocalState(st) {
+                localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(st));
+            }
+
+            async function apiRequest(path, options = {}) {
+                if (useLocalFallback) throw new Error('FALLBACK');
+                const res = await fetch(`${API_BASE}${path}`, {
+                    headers: { 'Content-Type': 'application/json' },
+                    ...options
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    const err = new Error(data.message || 'Request failed');
+                    err.status = res.status;
+                    throw err;
+                }
+                return data;
+            }
+
+            function renderCashUpiSplit() {
+                const split = typeof getCashUpiSplit === 'function'
+                    ? getCashUpiSplit()
+                    : { cash: 0, upi: 0, other: 0, total: 0, cashPct: 0, upiPct: 0, otherPct: 0 };
+
+                document.getElementById('kpi-cash').textContent = `₹${split.cash.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-cash-pct').textContent = `${split.cashPct}% of today's spend`;
+                document.getElementById('kpi-upi').textContent = `₹${split.upi.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-upi-pct').textContent = `${split.upiPct}% of today's spend`;
+                document.getElementById('split-total').textContent = `Total: ₹${split.total.toLocaleString('en-IN')}`;
+                document.getElementById('leg-cash').textContent = `₹${split.cash.toLocaleString('en-IN')}`;
+                document.getElementById('leg-upi').textContent = `₹${split.upi.toLocaleString('en-IN')}`;
+                document.getElementById('leg-other').textContent = `₹${split.other.toLocaleString('en-IN')}`;
+                document.getElementById('seg-cash').style.width = `${split.cashPct}%`;
+                document.getElementById('seg-upi').style.width = `${split.upiPct}%`;
+                document.getElementById('seg-other').style.width = `${split.otherPct}%`;
+            }
+
+            function logCashExpense(title, amount, category = 'Others', notes = '') {
+                const num = Number(amount);
+                if (!title || !Number.isFinite(num) || num <= 0) return;
+                const prevMetrics = computeMetrics();
+                const list = getTransactions();
+                list.unshift({
+                    id: Date.now().toString(),
+                    title: title.trim(),
+                    amount: num,
+                    type: 'expense',
+                    category,
+                    date: new Date().toISOString().split('T')[0],
+                    payment: 'Cash',
+                    notes
+                });
+                saveTransactions(list);
+                renderCashUpiSplit();
+                notify({
+                    title: `Cash logged: ₹${num}`,
+                    body: `${title.trim()} · ${category}`,
+                    level: 'success',
+                    category: 'expense',
+                    href: '/daily-budget.html'
+                });
+                if (window.SpendwiseNotify) {
+                    window.SpendwiseNotify.checkBudgetLimits(computeMetrics(), getBudgets(), prevMetrics);
+                }
+            }
+
+            function renderRadarMap() {
+                const svg = document.getElementById('radar-map-svg');
+                if (!svg) return;
+                const cx = 210;
+                const cy = 130;
+                const maxRadius = 110;
+                const maxDist = currentMaxDist === 'all' ? 1000 : Math.max(250, Number(currentMaxDist) || 500);
+
+                const rings = [
+                    { r: maxRadius * 0.35, label: `${Math.round(maxDist * 0.35)}m` },
+                    { r: maxRadius * 0.7, label: `${Math.round(maxDist * 0.7)}m` },
+                    { r: maxRadius, label: `${maxDist}m` }
+                ];
+
+                let markup = rings.map(ring => `
+                    <circle cx="${cx}" cy="${cy}" r="${ring.r}" fill="none" stroke="rgba(237,237,237,0.12)" stroke-dasharray="4 4"/>
+                    <text x="${cx + 4}" y="${cy - ring.r + 11}" fill="rgba(237,237,237,0.4)" font-size="9" font-family="Inter, sans-serif">${ring.label}</text>
+                `).join('');
+
+                markup += `
+                    <line x1="${cx - maxRadius}" y1="${cy}" x2="${cx + maxRadius}" y2="${cy}" stroke="rgba(237,237,237,0.06)"/>
+                    <line x1="${cx}" y1="${cy - maxRadius}" x2="${cx}" y2="${cy + maxRadius}" stroke="rgba(237,237,237,0.06)"/>
+                    <circle cx="${cx}" cy="${cy}" r="12" fill="rgba(237,237,237,0.12)" class="radar-pin-pulse"/>
+                    <circle cx="${cx}" cy="${cy}" r="5.5" fill="#ededed" stroke="#141415" stroke-width="2"/>
+                    <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#ededed" font-size="9" font-weight="600" font-family="Inter, sans-serif">YOU</text>
+                `;
+
+                listingsCache.forEach((item, idx) => {
+                    const angleDeg = Number.isFinite(Number(item.bearingDeg)) ? Number(item.bearingDeg) : (idx * 67 + 25) % 360;
+                    const rad = (angleDeg - 90) * (Math.PI / 180);
+                    const ratio = Math.min(0.95, Math.max(0.18, (item.distanceMeters || 150) / maxDist));
+                    const px = cx + Math.cos(rad) * maxRadius * ratio;
+                    const py = cy + Math.sin(rad) * maxRadius * ratio;
+                    const color = item.isAnchorHub
+                        ? '#4cc38a'
+                        : (item.mode === 'have' ? '#5b9bd5' : '#d99b26');
+                    const isNew = item.id === newestListingId;
+                    const pulse = (isNew || item.status === 'matched')
+                        ? `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="10" fill="none" stroke="${color}" stroke-width="2" class="radar-pin-pulse"/>`
+                        : '';
+                    const shortLabel = `₹${item.amount}`;
+                    markup += `
+                        <g class="radar-pin" data-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="${escapeHtml(item.ownerName)} ₹${item.amount}">
+                            ${pulse}
+                            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${color}" stroke="#141415" stroke-width="2"/>
+                            <text x="${px.toFixed(1)}" y="${(py - 10).toFixed(1)}" text-anchor="middle" fill="#ededed" font-size="9" font-weight="600" font-family="Inter, sans-serif">${shortLabel}</text>
+                        </g>
+                    `;
+                });
+
+                svg.innerHTML = markup;
+                svg.querySelectorAll('.radar-pin').forEach(pin => {
+                    pin.addEventListener('click', () => {
+                        const target = listingsCache.find(l => l.id === pin.dataset.id);
+                        if (!target) return;
+                        const cap = document.getElementById('radar-map-selection');
+                        cap.textContent = `${target.ownerName} · ${target.distanceMeters}m · ${target.meetingSpot}`;
+                        if (target.status === 'active') {
+                            startHandshake(target.id);
+                        }
+                    });
+                });
+            }
+
+            function renderRadar() {
+                const container = document.getElementById('radar-list');
+                const activeCount = listingsCache.filter(l => l.status === 'active').length;
+                document.getElementById('kpi-active').textContent = String(activeCount);
+
+                if (!listingsCache.length) {
+                    container.innerHTML = `<div class="handshake-empty">No listings match this filter. Try widening the distance or posting your own listing.</div>`;
+                    return;
+                }
+
+                container.innerHTML = listingsCache.map(item => {
+                    const modeBadge = item.mode === 'have'
+                        ? '<span class="badge badge-have">Has Change</span>'
+                        : '<span class="badge badge-need">Needs Change</span>';
+                    const hubBadge = item.isAnchorHub
+                        ? '<span class="badge badge-hub">Anchor Hub</span>'
+                        : '';
+                    const matchedBadge = item.status === 'matched'
+                        ? '<span class="badge badge-matched">In Handshake</span>'
+                        : '';
+                    const tipText = item.tip > 0 ? ` · +₹${item.tip} tip` : '';
+                    const disabled = item.status !== 'active' ? 'disabled' : '';
+                    const btnLabel = item.status === 'matched'
+                        ? 'Matched'
+                        : (item.mode === 'have' ? 'Request Change' : 'Supply Change (+10 pts)');
+
+                    return `
+                        <article class="radar-card">
+                            <div class="radar-card-top">
+                                <div>
+                                    <div class="radar-owner">
+                                        ${escapeHtml(item.ownerName)}
+                                        ${hubBadge}
+                                        ${modeBadge}
+                                        ${matchedBadge}
+                                    </div>
+                                    <div class="radar-meta">
+                                        <span>${item.distanceMeters} m away</span>
+                                        <span>★ ${Number(item.trustScore).toFixed(1)} (${item.swapsCompleted} swaps)</span>
+                                        <span>${escapeHtml(formatRemaining(item.expiresAt))}${tipText}</span>
+                                    </div>
+                                </div>
+                                <div class="radar-amount">₹${Number(item.amount).toLocaleString('en-IN')}</div>
+                            </div>
+                            <div class="denom-row">${formatDenoms(item.denominations)}</div>
+                            ${item.notes ? `<div style="font-size: 12px; color: var(--ink-secondary); margin-bottom: 10px;">${escapeHtml(item.notes)}</div>` : ''}
+                            <div class="radar-foot">
+                                <span style="font-size: 12px; color: var(--muted);">Spot: ${escapeHtml(item.meetingSpot)}</span>
+                                <button type="button" class="btn-primary-sm btn-match" data-id="${escapeHtml(item.id)}" ${disabled}>${btnLabel}</button>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                renderRadarMap();
+                container.querySelectorAll('.btn-match').forEach(btn => {
+                    btn.addEventListener('click', () => startHandshake(btn.dataset.id));
+                });
+            }
+
+            function renderHandshake() {
+                const container = document.getElementById('handshake-container');
+                const pill = document.getElementById('handshake-status-pill');
+
+                if (!activeMatch) {
+                    pill.textContent = 'Ready';
+                    container.innerHTML = `<div class="handshake-empty">Pick any nearby Anchor Hub or peer on the Change Radar to start a Safe Handshake with a 4-digit verification PIN.</div>`;
+                } else {
+                    pill.textContent = 'PIN Pending';
+                    const msgs = (activeMatch.messages || [])
+                        .map(m => `<div class="chat-msg ${m.sender === 'system' ? 'system' : ''}">${m.sender === 'you' ? '<strong>You:</strong> ' : ''}${escapeHtml(m.text)}</div>`)
+                        .join('');
+
+                    container.innerHTML = `
+                        <div class="handshake-box">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <div>
+                                    <div style="font-size:14px; font-weight:600;">${escapeHtml(activeMatch.ownerName)}</div>
+                                    <div style="font-size:12px; color:var(--muted);">Spot: ${escapeHtml(activeMatch.meetingSpot)} · ₹${Number(activeMatch.amount).toLocaleString('en-IN')}</div>
+                                </div>
+                                ${activeMatch.tip > 0 ? `<span class="badge badge-need">Tip ₹${activeMatch.tip}</span>` : ''}
+                            </div>
+                            <div class="pin-banner">
+                                <span>Demo Swap PIN (verify after counting notes)</span>
+                                <span class="pin-code">${escapeHtml(activeMatch.swapPin)}</span>
+                            </div>
+                            <div class="chat-log">${msgs}</div>
+                            <div class="quick-msg-row">
+                                <button type="button" class="quick-chip btn-qmsg" data-msg="Heading to the spot now">Heading over</button>
+                                <button type="button" class="quick-chip btn-qmsg" data-msg="I am 2 mins away">2 mins away</button>
+                                <button type="button" class="quick-chip btn-qmsg" data-msg="Notes counted, ready for PIN">Ready for PIN</button>
+                            </div>
+                            <form id="verify-pin-form" class="pin-verify-row">
+                                <input id="pin-input" type="text" class="cx-input" maxlength="4" pattern="[0-9]{4}" placeholder="4-digit PIN" required>
+                                <button type="submit" class="btn-primary-sm">Confirm Swap</button>
+                            </form>
+                            <div style="display:flex; justify-content:space-between; gap:8px;">
+                                <button type="button" class="btn-danger-sm" id="btn-cancel-match">Cancel Match</button>
+                                <span style="font-size:11px; color:var(--muted); align-self:center;">Reward: +${activeMatch.listingMode === 'need' ? 10 : 5} karma</span>
+                            </div>
+                        </div>
+                    `;
+
+                    container.querySelectorAll('.btn-qmsg').forEach(btn => {
+                        btn.addEventListener('click', () => sendMatchMessage(activeMatch.id, btn.dataset.msg));
+                    });
+                    container.querySelector('#btn-cancel-match').addEventListener('click', () => cancelMatch(activeMatch.id));
+                    container.querySelector('#verify-pin-form').addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        confirmMatch(activeMatch.id, document.getElementById('pin-input').value.trim());
+                    });
+                }
+
+                // Recent completed swaps
+                const hist = document.getElementById('recent-swaps');
+                const recent = statusCache.recentCompleted || [];
+                if (!recent.length) {
+                    hist.innerHTML = '';
+                } else {
+                    hist.innerHTML = `<div style="font-size:12px; color:var(--muted); margin-top:6px;">Recent verified swaps</div>` +
+                        recent.slice(0, 4).map(r => `
+                            <div class="history-item">
+                                <span>${escapeHtml(r.ownerName)} · ₹${Number(r.amount).toLocaleString('en-IN')}</span>
+                                <span style="color:var(--accent); font-weight:500;">+${r.karmaEarned} pts</span>
+                            </div>
+                        `).join('');
+                }
+            }
+
+            function renderStatus() {
+                document.getElementById('kpi-karma').textContent = `${statusCache.karmaPoints} pts`;
+                document.getElementById('kpi-swaps').textContent = `${statusCache.completedSwaps} completed swaps`;
+            }
+
+            async function refreshAll() {
+                const modeBadge = document.getElementById('api-mode-badge');
+                try {
+                    const params = new URLSearchParams({ mode: currentMode, maxDistance: currentMaxDist });
+                    const [listRes, statusRes] = await Promise.all([
+                        apiRequest(`/listings?${params.toString()}`),
+                        apiRequest('/status')
+                    ]);
+                    const incoming = listRes.listings || [];
+                    if (knownListingIds.size > 0) {
+                        incoming.forEach(item => {
+                            if (!knownListingIds.has(item.id) && item.status === 'active') {
+                                newestListingId = item.id;
+                                notify({
+                                    title: `New on map: ${item.mode === 'have' ? 'Has Change' : 'Needs Change'} ₹${item.amount}`,
+                                    body: `${item.ownerName} · ${item.meetingSpot} (${item.distanceMeters}m away)`,
+                                    level: 'map',
+                                    category: 'map',
+                                    href: '/change-exchange.html'
+                                });
+                            }
+                        });
+                    }
+                    knownListingIds = new Set(incoming.map(i => i.id));
+                    listingsCache = incoming;
+                    statusCache = statusRes;
+                    activeMatch = (statusRes.openMatches && statusRes.openMatches[0]) || null;
+                    modeBadge.textContent = 'Live API · PWA';
+                } catch (err) {
+                    useLocalFallback = true;
+                    const st = loadLocalState();
+                    let items = st.listings.filter(l => l.status === 'active' || l.status === 'matched');
+                    if (currentMode !== 'all') items = items.filter(l => l.mode === currentMode);
+                    if (currentMaxDist !== 'all') items = items.filter(l => l.distanceMeters <= Number(currentMaxDist));
+                    listingsCache = items;
+                    knownListingIds = new Set(items.map(i => i.id));
+                    statusCache = {
+                        karmaPoints: st.karmaPoints,
+                        completedSwaps: st.completedSwaps,
+                        recentCompleted: st.matches.filter(m => m.status === 'completed')
+                    };
+                    activeMatch = st.matches.find(m => m.status === 'pending') || null;
+                    modeBadge.textContent = 'Offline Local Mode';
+                }
+                renderStatus();
+                renderRadar();
+                renderHandshake();
+            }
+
+            async function pollEvents() {
+                if (useLocalFallback) return;
+                try {
+                    const data = await apiRequest(`/events?since=${lastEventId}`);
+                    const firstPoll = lastEventId === 0;
+                    lastEventId = data.latestId || lastEventId;
+                    if (!firstPoll && Array.isArray(data.events) && data.events.length) {
+                        data.events.forEach(evt => {
+                            notify({
+                                id: `srv-evt-${evt.id}`,
+                                title: evt.title,
+                                body: evt.body,
+                                level: evt.level || 'info',
+                                category: evt.type.startsWith('listing') ? 'map' : 'swap',
+                                href: '/change-exchange.html'
+                            });
+                        });
+                        await refreshAll();
+                    }
+                } catch (e) {}
+            }
+
+            async function simulateMapArrival() {
+                const samples = [
+                    { mode: 'have', ownerName: 'Metro Gate Newsstand', amount: 200, denominations: { '20': 5, '10': 10 }, distanceMeters: 165, meetingSpot: 'Metro Exit B Kiosk', tip: 0, notes: 'Fresh ₹10/₹20 bundle ready.' },
+                    { mode: 'need', ownerName: 'Karthik V. (Verified)', amount: 500, denominations: { '100': 3, '50': 4 }, distanceMeters: 240, meetingSpot: 'Block C Bus Stop', tip: 10, notes: 'Need change for evening bus.' },
+                    { mode: 'have', ownerName: 'Hostel Juice Bar', amount: 500, denominations: { '50': 6, '20': 10 }, distanceMeters: 310, meetingSpot: 'Hostel A Courtyard', tip: 0, notes: 'Swap ₹500 for smaller notes.' }
+                ];
+                const pick = samples[Math.floor(Math.random() * samples.length)];
+                const bearingDeg = Math.floor(Math.random() * 360);
+                try {
+                    if (useLocalFallback) {
+                        const st = loadLocalState();
+                        const item = {
+                            id: `sim-${Date.now()}`,
+                            ...pick,
+                            bearingDeg,
+                            verified: true,
+                            isAnchorHub: false,
+                            trustScore: 4.8,
+                            swapsCompleted: 9,
+                            status: 'active',
+                            createdAt: Date.now(),
+                            expiresAt: Date.now() + 30 * 60000
+                        };
+                        st.listings.unshift(item);
+                        newestListingId = item.id;
+                        saveLocalState(st);
+                        notify({
+                            title: `New on map: ${item.mode === 'have' ? 'Has Change' : 'Needs Change'} ₹${item.amount}`,
+                            body: `${item.ownerName} at ${item.meetingSpot} (${item.distanceMeters}m away)`,
+                            level: 'map',
+                            category: 'map',
+                            href: '/change-exchange.html'
+                        });
+                    } else {
+                        const created = await apiRequest('/listings', {
+                            method: 'POST',
+                            body: JSON.stringify({ ...pick, bearingDeg })
+                        });
+                        newestListingId = created.listing.id;
+                    }
+                    await refreshAll();
+                } catch (err) {
+                    notify({ title: 'Simulation failed', body: err.message, level: 'danger', category: 'system' });
+                }
+            }
+
+            async function startHandshake(listingId) {
+                try {
+                    if (useLocalFallback) {
+                        const st = loadLocalState();
+                        const listing = st.listings.find(l => l.id === listingId);
+                        if (!listing || listing.status !== 'active') return;
+                        listing.status = 'matched';
+                        const match = {
+                            id: `mt-${Date.now()}`,
+                            listingId: listing.id,
+                            listingMode: listing.mode,
+                            ownerName: listing.ownerName,
+                            amount: listing.amount,
+                            tip: listing.tip,
+                            meetingSpot: listing.meetingSpot,
+                            swapPin: String(Math.floor(1000 + Math.random() * 9000)),
+                            status: 'pending',
+                            messages: [{ sender: 'system', text: `Safe Handshake started at ${listing.meetingSpot}.`, at: Date.now() }]
+                        };
+                        st.matches.unshift(match);
+                        saveLocalState(st);
+                        showToast('Handshake started! Verify the 4-digit PIN after swapping.', 'success');
+                    } else {
+                        await apiRequest(`/listings/${encodeURIComponent(listingId)}/match`, {
+                            method: 'POST',
+                            body: JSON.stringify({ requesterName: getCurrentUserName() })
+                        });
+                        showToast('Handshake started! Verify the 4-digit PIN after swapping.', 'success');
+                    }
+                    await refreshAll();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+
+            async function sendMatchMessage(matchId, text) {
+                try {
+                    if (useLocalFallback) {
+                        const st = loadLocalState();
+                        const m = st.matches.find(x => x.id === matchId);
+                        if (m) {
+                            m.messages.push({ sender: 'you', text, at: Date.now() });
+                            saveLocalState(st);
+                        }
+                    } else {
+                        await apiRequest(`/matches/${encodeURIComponent(matchId)}/message`, {
+                            method: 'POST',
+                            body: JSON.stringify({ text, sender: 'you' })
+                        });
+                    }
+                    await refreshAll();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+
+            async function confirmMatch(matchId, pin) {
+                try {
+                    const prevTip = activeMatch ? Number(activeMatch.tip || 0) : 0;
+                    const prevOwner = activeMatch ? activeMatch.ownerName : 'Peer';
+                    let karmaEarned = 5;
+
+                    if (useLocalFallback) {
+                        const st = loadLocalState();
+                        const m = st.matches.find(x => x.id === matchId);
+                        if (!m || m.swapPin !== pin) {
+                            throw new Error('Invalid 4-digit Swap PIN.');
+                        }
+                        karmaEarned = m.listingMode === 'need' ? 10 : 5;
+                        m.status = 'completed';
+                        m.karmaEarned = karmaEarned;
+                        const l = st.listings.find(x => x.id === m.listingId);
+                        if (l) { l.status = 'completed'; l.swapsCompleted += 1; }
+                        st.karmaPoints += karmaEarned;
+                        st.completedSwaps += 1;
+                        saveLocalState(st);
+                    } else {
+                        const res = await apiRequest(`/matches/${encodeURIComponent(matchId)}/confirm`, {
+                            method: 'POST',
+                            body: JSON.stringify({ pin })
+                        });
+                        karmaEarned = res.karmaEarned;
+                    }
+
+                    if (prevTip > 0) {
+                        logCashExpense(`Change swap tip (${prevOwner})`, prevTip, 'Others', 'Logged from Change Exchange');
+                    }
+                    showToast(`Swap verified! Earned +${karmaEarned} karma points.`, 'success');
+                    await refreshAll();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+
+            async function cancelMatch(matchId) {
+                try {
+                    if (useLocalFallback) {
+                        const st = loadLocalState();
+                        const m = st.matches.find(x => x.id === matchId);
+                        if (m) {
+                            m.status = 'cancelled';
+                            const l = st.listings.find(x => x.id === m.listingId);
+                            if (l && l.status === 'matched') l.status = 'active';
+                            saveLocalState(st);
+                        }
+                    } else {
+                        await apiRequest(`/matches/${encodeURIComponent(matchId)}/cancel`, { method: 'POST' });
+                    }
+                    showToast('Handshake cancelled. Listing is open again.', 'info');
+                    await refreshAll();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+
+            // Event Wiring
+            document.addEventListener('DOMContentLoaded', () => {
+                renderCashUpiSplit();
+                refreshAll().then(pollEvents);
+                setInterval(pollEvents, 4000);
+
+                document.getElementById('btn-simulate-arrival').addEventListener('click', simulateMapArrival);
+
+                document.querySelectorAll('.mode-tab').forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        currentMode = tab.dataset.mode;
+                        document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t === tab));
+                        refreshAll();
+                    });
+                });
+
+                document.getElementById('distance-filter').addEventListener('change', (e) => {
+                    currentMaxDist = e.target.value;
+                    refreshAll();
+                });
+
+                document.getElementById('btn-refresh-radar').addEventListener('click', refreshAll);
+
+                document.querySelectorAll('.quick-cash-row .quick-chip').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        logCashExpense(btn.dataset.title, btn.dataset.amount, btn.dataset.cat);
+                    });
+                });
+
+                document.getElementById('quick-cash-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const titleEl = document.getElementById('qc-title');
+                    const amtEl = document.getElementById('qc-amount');
+                    logCashExpense(titleEl.value, amtEl.value, 'Others');
+                    titleEl.value = '';
+                    amtEl.value = '';
+                });
+
+                // Post listing modal
+                const modal = document.getElementById('post-listing-modal');
+                const openModal = () => modal.classList.add('active');
+                const closeModal = () => modal.classList.remove('active');
+                document.getElementById('btn-open-post-modal').addEventListener('click', openModal);
+                document.getElementById('btn-close-post-modal').addEventListener('click', closeModal);
+                document.getElementById('btn-cancel-post-modal').addEventListener('click', closeModal);
+                modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+                document.getElementById('post-listing-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const mode = document.getElementById('pl-mode').value;
+                    const amount = Number(document.getElementById('pl-amount').value);
+                    const denom = Number(document.getElementById('pl-denom').value);
+                    const count = Math.floor(amount / denom);
+                    const denominations = { [String(denom)]: count };
+                    const tip = Number(document.getElementById('pl-tip').value) || 0;
+                    const meetingSpot = document.getElementById('pl-spot').value.trim();
+                    const notes = document.getElementById('pl-notes').value.trim();
+
+                    try {
+                        if (useLocalFallback) {
+                            const st = loadLocalState();
+                            st.listings.unshift({
+                                id: `cx-${Date.now()}`,
+                                mode,
+                                ownerName: getCurrentUserName(),
+                                verified: true,
+                                isAnchorHub: false,
+                                trustScore: 4.8,
+                                swapsCompleted: st.completedSwaps,
+                                amount,
+                                denominations,
+                                distanceMeters: 100,
+                                meetingSpot,
+                                tip,
+                                notes,
+                                status: 'active',
+                                createdAt: Date.now(),
+                                expiresAt: Date.now() + 30 * 60000
+                            });
+                            saveLocalState(st);
+                        } else {
+                            await apiRequest('/listings', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    mode,
+                                    ownerName: getCurrentUserName(),
+                                    amount,
+                                    denominations,
+                                    distanceMeters: 100,
+                                    meetingSpot,
+                                    tip,
+                                    notes
+                                })
+                            });
+                        }
+                        closeModal();
+                        e.target.reset();
+                        showToast('Listing published with 30-min auto-expiry!', 'success');
+                        await refreshAll();
+                    } catch (err) {
+                        showToast(err.message, 'error');
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
