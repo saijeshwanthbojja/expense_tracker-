@@ -1,0 +1,56 @@
+{
+  "name": "Spendwise — Expense Tracker & Change Exchange",
+  "short_name": "Spendwise",
+  "description": "Track Cash + UPI expenses, get instant budget-limit alerts, and swap loose change locally via Safe Handshake.",
+  "id": "/dashboard.html",
+  "start_url": "/dashboard.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#141415",
+  "theme_color": "#141415",
+  "categories": ["finance", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Change Exchange Map",
+      "short_name": "Change Map",
+      "description": "Open the hyperlocal Change Radar map & Safe Handshake",
+      "url": "/change-exchange.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Add Expense",
+      "short_name": "Add Expense",
+      "description": "Log a new Cash or UPI expense",
+      "url": "/add-expense.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Daily Budget",
+      "short_name": "Daily Budget",
+      "description": "Check today's Cash + UPI spending limits",
+      "url": "/daily-budget.html",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
