@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Expense Tracker — Manage daily expenses, category budgets, and spend visibility in one platform.">
+    <title>Smart Expense Tracker | Spendwise</title>
+    <style>
+        :root {
+            --zoho-bg: #171917;
+            --zoho-surface: #171917;
+            --zoho-on-surface: #AAAAAA;
+            --zoho-on-surface-strong: #FFFFFF;
+            --zoho-on-surface-variant: #999999;
+            --zoho-on-surface-muted: #808080;
+            --zoho-container-low: #272727;
+            --zoho-container: #000000;
+            --zoho-container-high: #444444;
+            --zoho-overlay: #FFFFFF33;
+            --zoho-outline: #272727;
+            --zoho-outline-variant: #FFFFFF33;
+            --zoho-primary: #E42527;
+            --zoho-primary-border: #EE0014;
+            --zoho-on-primary: #FFFFFF;
+            --zoho-secondary: #0047FF;
+            --zoho-tertiary: #2E7BF8;
+
+            --radius-sm: 2px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --radius-xl: 30px;
+            --radius-full: 9999px;
+
+            --shadow-drop: 0px 4px 3px 0px rgba(0, 0, 0, 0.22);
+            --font-puvi: 'Zoho Puvi', -apple-system, BlinkMacSystemFont, 'San Francisco', sans-serif;
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--zoho-bg);
+            color: var(--zoho-on-surface);
+            font-family: var(--font-puvi);
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--zoho-on-surface);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        a:hover {
+            color: var(--zoho-on-surface-strong);
+        }
+
+        /* Header Navigation */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--zoho-container);
+            border-bottom: 1px solid var(--zoho-outline);
+        }
+
+        .top-nav-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .brand-glyph {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-lg);
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline-variant);
+            display: grid;
+            place-items: center;
+            padding: 6px;
+        }
+
+        .brand-bars {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+        }
+
+        .brand-bars span {
+            flex: 1;
+            border-radius: var(--radius-sm);
+            background: var(--zoho-on-surface-strong);
+        }
+
+        .brand-bars span:nth-child(1) { height: 45%; background: var(--zoho-on-surface-variant); }
+        .brand-bars span:nth-child(2) { height: 100%; background: var(--zoho-primary); }
+        .brand-bars span:nth-child(3) { height: 70%; background: var(--zoho-tertiary); }
+
+        .brand-text {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.2;
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--zoho-on-surface);
+        }
+
+        .nav-links a:hover {
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .nav-cta-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Zoho Buttons */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 10px 16px;
+            background: var(--zoho-primary);
+            color: var(--zoho-on-primary);
+            border: 1px solid var(--zoho-primary-border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-drop);
+            transition: background-color 0.2s ease, transform 0.2s var(--ease-out);
+        }
+
+        .btn-primary:hover {
+            background: #cc1f21;
+            color: var(--zoho-on-primary);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 32px;
+            padding: 6px 12px;
+            background: #E9E9E9;
+            color: #373737;
+            border: 1px solid #FFFFFF;
+            border-radius: var(--radius-lg);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.17;
+            cursor: pointer;
+            box-shadow: var(--shadow-drop);
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--zoho-on-surface-strong);
+            color: #373737;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 32px;
+            background: transparent;
+            color: #FFFFFFB3;
+            border: 1px solid #FFFFFFB3;
+            border-radius: var(--radius-lg);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-ghost:hover {
+            background: var(--zoho-container-low);
+            color: var(--zoho-on-surface-strong);
+            border-color: var(--zoho-on-surface-strong);
+        }
+
+        .btn-outline-nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 36px;
+            padding: 0 12px;
+            background: var(--zoho-container);
+            color: var(--zoho-on-surface-strong);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .btn-outline-nav:hover {
+            background: var(--zoho-container-high);
+        }
+
+        /* Section Containers */
+        .section-shell {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 80px 72px;
+        }
+
+        .section-divider {
+            border-top: 1px solid var(--zoho-outline);
+        }
+
+        /* Hero Section */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: 60px;
+            align-items: center;
+        }
+
+        .label-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.125em;
+            text-transform: uppercase;
+            color: var(--zoho-tertiary);
+            margin-bottom: 20px;
+        }
+
+        .eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: var(--radius-full);
+            background: var(--zoho-primary);
+        }
+
+        .headline-display {
+            font-size: 60px;
+            font-weight: 700;
+            line-height: 1.13;
+            color: var(--zoho-on-surface-strong);
+            margin-bottom: 20px;
+        }
+
+        .body-lead {
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.75;
+            color: var(--zoho-on-surface);
+            max-width: 540px;
+            margin-bottom: 32px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .hero-actions .btn-primary {
+            height: 44px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .hero-metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--zoho-outline);
+        }
+
+        .hero-metric-item strong {
+            display: block;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.33;
+            color: var(--zoho-on-surface-strong);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hero-metric-item span {
+            font-size: 13px;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        /* Galton Board Surface Container */
+        .galton-surface {
+            background: var(--zoho-container);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-drop);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .galton-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--zoho-outline);
+            flex-wrap: wrap;
+        }
+
+        .galton-heading {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.6;
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .galton-sub {
+            font-size: 13px;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        .galton-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .galton-total-pill {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--zoho-on-surface-strong);
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: var(--radius-lg);
+            padding: 6px 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .galton-canvas-box {
+            background: var(--zoho-bg);
+            border: 1px solid var(--zoho-outline);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        #galton-canvas {
+            display: block;
+            width: 100%;
+            height: 400px;
+            cursor: pointer;
+        }
+
+        .galton-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--zoho-on-surface-variant);
+            flex-wrap: wrap;
+        }
+
+        .galton-bottom strong {
+            color: var(--zoho-on-surface-strong);
+            font-weight: 600;
+        }
+
+        /* Feature Section */
+        .section-head {
+            max-width: 720px;
+            margin-bottom: 40px;
+        }
+
+        .section-head h2 {
+            font-size: 52px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--zoho-on-surface-strong);
+            margin-bottom: 12px;
+        }
+
+        .section-head p {
+            font-size: 16px;
+            line-height: 1.75;
+            color: var(--zoho-on-surface);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .zoho-card {
+            background: transparent;
+            color: var(--zoho-on-surface-strong);
+            border: 1px solid #FFFFFF59;
+            border-radius: 0px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .zoho-card:hover {
+            background: var(--zoho-container-low);
+            border-color: var(--zoho-on-surface-strong);
+        }
+
+        .zoho-card-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.125em;
+            text-transform: uppercase;
+            color: var(--zoho-tertiary);
+        }
+
+        .zoho-card h3 {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.33;
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .zoho-card p {
+            font-size: 14px;
+            color: var(--zoho-on-surface);
+            line-height: 1.65;
+        }
+
+        .zoho-card-link {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--zoho-on-surface-strong);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .zoho-card-link:hover {
+            color: var(--zoho-primary);
+        }
+
+        /* Static Resource & Architecture Section */
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .resource-card {
+            background: var(--zoho-container);
+            border: 1px solid #FFFFFF59;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-drop);
+        }
+
+        .resource-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--zoho-outline);
+        }
+
+        .resource-step {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.125em;
+            text-transform: uppercase;
+            color: var(--zoho-primary);
+        }
+
+        .resource-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: var(--radius-md);
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline-variant);
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .resource-card h3 {
+            font-size: 22px;
+            font-weight: 600;
+            line-height: 1.33;
+            color: var(--zoho-on-surface-strong);
+            margin-top: 4px;
+        }
+
+        .resource-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .resource-item {
+            padding: 12px;
+            background: var(--zoho-bg);
+            border: 1px solid var(--zoho-outline);
+            border-radius: var(--radius-md);
+        }
+
+        .resource-term {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--zoho-on-surface-strong);
+            margin-bottom: 4px;
+        }
+
+        .resource-desc {
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--zoho-on-surface);
+        }
+
+        .resource-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            color: var(--zoho-on-surface-strong);
+            background: var(--zoho-container-low);
+            padding: 1px 6px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--zoho-outline);
+        }
+
+        .resource-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .resource-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--zoho-tertiary);
+            background: rgba(46, 123, 248, 0.1);
+            border: 1px solid rgba(46, 123, 248, 0.35);
+            padding: 3px 8px;
+            border-radius: var(--radius-md);
+        }
+
+        .resource-footer {
+            padding-top: 12px;
+            border-top: 1px solid var(--zoho-outline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        .resource-ext-link {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--zoho-tertiary);
+        }
+
+        .resource-ext-link:hover {
+            color: var(--zoho-on-surface-strong);
+        }
+
+        /* Reviews Section & Horizontal Scroll Track */
+        .reviews-header-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .reviews-header-row .section-head {
+            margin-bottom: 0;
+        }
+
+        .reviews-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .scroll-track-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-lg);
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline-variant);
+            color: var(--zoho-on-surface-strong);
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-drop);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .scroll-track-btn:hover {
+            background: var(--zoho-container-high);
+            border-color: var(--zoho-on-surface-strong);
+        }
+
+        .reviews-track-wrap {
+            position: relative;
+        }
+
+        .reviews-track {
+            display: grid;
+            grid-auto-flow: column;
+            grid-auto-columns: minmax(320px, 380px);
+            gap: 20px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding-bottom: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--zoho-container-high) var(--zoho-bg);
+        }
+
+        .review-card {
+            scroll-snap-align: start;
+            background: var(--zoho-container);
+            border: 1px solid #FFFFFF59;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: var(--shadow-drop);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .review-card:hover {
+            background: var(--zoho-container-low);
+            border-color: var(--zoho-on-surface-strong);
+        }
+
+        .review-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .review-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            color: var(--zoho-primary);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .review-module-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--zoho-tertiary);
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline);
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .review-quote {
+            font-size: 14px;
+            line-height: 1.65;
+            color: var(--zoho-on-surface);
+        }
+
+        .review-author {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--zoho-outline);
+        }
+
+        .review-author strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--zoho-on-surface-strong);
+        }
+
+        .review-author span {
+            font-size: 12px;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        .review-date {
+            font-size: 12px;
+            color: var(--zoho-on-surface-muted);
+        }
+
+        .review-form-panel {
+            margin-top: 20px;
+            background: var(--zoho-container);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: none;
+        }
+
+        .review-form-panel.open {
+            display: block;
+        }
+
+        .review-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .zoho-input {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            background: var(--zoho-bg);
+            border: 1px solid var(--zoho-outline);
+            border-radius: var(--radius-lg);
+            color: var(--zoho-on-surface-strong);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .zoho-input:focus {
+            border-color: var(--zoho-tertiary);
+        }
+
+        .zoho-textarea {
+            width: 100%;
+            min-height: 76px;
+            padding: 10px 12px;
+            background: var(--zoho-bg);
+            border: 1px solid var(--zoho-outline);
+            border-radius: var(--radius-lg);
+            color: var(--zoho-on-surface-strong);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .zoho-textarea:focus {
+            border-color: var(--zoho-tertiary);
+        }
+
+        /* Floating Page Scroll Button */
+        .scroll-fab {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 60;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: var(--radius-lg);
+            background: var(--zoho-container);
+            color: var(--zoho-on-surface-strong);
+            border: 1px solid #FFFFFF59;
+            box-shadow: var(--shadow-drop);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s var(--ease-out);
+        }
+
+        .scroll-fab:hover {
+            background: var(--zoho-primary);
+            border-color: var(--zoho-primary-border);
+            color: var(--zoho-on-primary);
+        }
+
+        .scroll-fab-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: var(--radius-full);
+            background: var(--zoho-primary);
+            transition: background-color 0.2s ease;
+        }
+
+        .scroll-fab:hover .scroll-fab-dot {
+            background: var(--zoho-on-primary);
+        }
+
+        /* Separate Pricing View (shown when clicking Pricing in title bar) */
+        .pricing-view {
+            display: none;
+        }
+
+        .pricing-view.active {
+            display: block;
+        }
+
+        .landing-overview.hidden {
+            display: none;
+        }
+
+        .pricing-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .billing-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            background: var(--zoho-container);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: var(--radius-lg);
+        }
+
+        .billing-btn {
+            height: 32px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--zoho-on-surface);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .billing-btn.active {
+            background: var(--zoho-primary);
+            color: var(--zoho-on-primary);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .pricing-card {
+            background: var(--zoho-container);
+            border: 1px solid #FFFFFF59;
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 24px;
+            box-shadow: var(--shadow-drop);
+        }
+
+        .pricing-card.featured {
+            background: var(--zoho-container-low);
+            border-color: var(--zoho-primary);
+        }
+
+        .pricing-price {
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--zoho-on-surface-strong);
+            margin: 12px 0 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pricing-price small {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        .pricing-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--zoho-outline);
+            font-size: 14px;
+            color: var(--zoho-on-surface);
+        }
+
+        .pricing-features li::before {
+            content: "✓ ";
+            color: var(--zoho-tertiary);
+            font-weight: 700;
+            margin-right: 6px;
+        }
+
+        /* Closing CTA Band */
+        .cta-band {
+            background: var(--zoho-container-low);
+            border: 1px solid var(--zoho-outline-variant);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .cta-band h2 {
+            font-size: 40px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--zoho-on-surface-strong);
+            margin-bottom: 8px;
+        }
+
+        .cta-band p {
+            font-size: 16px;
+            line-height: 1.75;
+            color: var(--zoho-on-surface);
+            max-width: 560px;
+        }
+
+        /* Footer */
+        .site-footer {
+            background: var(--zoho-container);
+            border-top: 1px solid var(--zoho-outline);
+            padding: 40px 72px;
+        }
+
+        .footer-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-meta {
+            font-size: 13px;
+            color: var(--zoho-on-surface-variant);
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            font-size: 13px;
+            color: var(--zoho-on-surface);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1200px) {
+            .top-nav-inner,
+            .section-shell,
+            .site-footer {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+            .hero-grid {
+                gap: 40px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .nav-links {
+                display: none;
+            }
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .cards-grid,
+            .pricing-grid,
+            .resources-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-nav-inner,
+            .section-shell,
+            .site-footer {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            .section-shell {
+                padding-top: 40px;
+                padding-bottom: 40px;
+            }
+            .headline-display {
+                font-size: 36px;
+                line-height: 1.22;
+            }
+            .section-head h2,
+            .cta-band h2 {
+                font-size: 28px;
+                line-height: 1.29;
+            }
+            .cards-grid,
+            .pricing-grid,
+            .resources-grid,
+            .review-form-grid {
+                grid-template-columns: 1fr;
+            }
+            .reviews-track {
+                grid-auto-columns: minmax(260px, 85%);
+            }
+            .scroll-fab {
+                right: 16px;
+                bottom: 16px;
+            }
+            .cta-band {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-cta-group .btn-outline-nav {
+                display: none;
+            }
+            .hero-metrics-strip {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            #galton-canvas {
+                height: 340px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <header class="top-nav">
+        <div class="top-nav-inner">
+            <a href="index.html" class="brand-lockup" id="brand-home-link">
+                <span class="brand-glyph" aria-hidden="true">
+                    <span class="brand-bars"><span></span><span></span><span></span></span>
+                </span>
+                <span class="brand-text">Smart Expense Tracker</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="web.html#register">Features</a></li>
+                <li><a href="web.html#register">Resources</a></li>
+                <li><a href="web.html#register">Solutions</a></li>
+                <li><a href="#pricing" id="nav-pricing-link">Pricing</a></li>
+            </ul>
+
+            <div class="nav-cta-group">
+                <a href="web.html" class="btn-outline-nav">Sign In</a>
+                <a href="web.html#register" class="btn-primary">Sign Up Now</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div id="landing-overview" class="landing-overview">
+            <section class="section-shell">
+                <div class="hero-grid">
+                    <div>
+                        <div class="label-eyebrow">
+                            <span class="eyebrow-dot" aria-hidden="true"></span>
+                            <span>Spendwise Expense Platform</span>
+                        </div>
+                        <h1 class="headline-display">Take control of every rupee you spend</h1>
+                        <p class="body-lead">
+                            Manage daily expenses, category budgets, and savings targets with complete spend visibility in one platform.
+                        </p>
+                        <div class="hero-actions">
+                            <a href="web.html#register" class="btn-primary">Open Dashboard</a>
+                            <a href="web.html#register" class="btn-ghost">Create Free Account</a>
+                        </div>
+                        <div class="hero-metrics-strip">
+                            <div class="hero-metric-item">
+                                <strong>8 Pools</strong>
+                                <span>Active monthly caps</span>
+                            </div>
+                            <div class="hero-metric-item">
+                                <strong>₹ 2,000</strong>
+                                <span>Daily spend allowance</span>
+                            </div>
+                            <div class="hero-metric-item">
+                                <strong>Real-Time</strong>
+                                <span>UPI &amp; card ledger</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="galton-surface" aria-label="Galton board expense distribution chart">
+                        <div class="galton-top">
+                            <div>
+                                <div class="galton-heading">Spend Distribution Board</div>
+                                <div class="galton-sub">Live Galton routing across expense &amp; savings categories</div>
+                            </div>
+                            <div class="galton-controls">
+                                <span class="galton-total-pill" id="galton-total">₹ 0</span>
+                                <button type="button" class="btn-secondary" id="btn-drop-batch">Drop ₹5,000</button>
+                                <button type="button" class="btn-secondary" id="btn-reset-board">Reset</button>
+                            </div>
+                        </div>
+                        <div class="galton-canvas-box">
+                            <canvas id="galton-canvas" title="Click anywhere on the board to drop ₹500"></canvas>
+                        </div>
+                        <div class="galton-bottom">
+                            <span>Click inside the board to drop a ₹ 500 transaction</span>
+                            <span>Highest bucket: <strong id="galton-top-bucket">Food</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="capabilities" class="section-shell section-divider">
+                <div class="section-head">
+                    <h2>Built for complete spend visibility</h2>
+                    <p>Track daily micro-transactions, enforce category limits before month-end, and review cash-flow velocity across every payment method.</p>
+                </div>
+
+                <div class="cards-grid">
+                    <article class="zoho-card">
+                        <div>
+                            <div class="zoho-card-label">Daily Tracking</div>
+                            <h3>Daily Budget &amp; Ledger</h3>
+                            <p>Record UPI, debit card, credit card, and cash expenses in seconds with instant remaining daily allowance.</p>
+                        </div>
+                        <a href="web.html#register" class="zoho-card-link">Open Daily Ledger &rarr;</a>
+                    </article>
+
+                    <article class="zoho-card">
+                        <div>
+                            <div class="zoho-card-label">Allocation Caps</div>
+                            <h3>Category Budgeting</h3>
+                            <p>Set monthly thresholds across Food, Travel, Shopping, Health, Education, and Investments with early caution alerts.</p>
+                        </div>
+                        <a href="web.html#register" class="zoho-card-link">Configure Budgets &rarr;</a>
+                    </article>
+
+                    <article class="zoho-card">
+                        <div>
+                            <div class="zoho-card-label">Spend Intelligence</div>
+                            <h3>Visual Analytics</h3>
+                            <p>Compare allocated caps against actual outflows with rolling weekly burn curves and category share breakdowns.</p>
+                        </div>
+                        <a href="web.html#register" class="zoho-card-link">Inspect Analytics &rarr;</a>
+                    </article>
+                </div>
+            </section>
+
+            <section id="paper-resources" class="section-shell section-divider" aria-label="Technical Architecture and Implementation Resources">
+                <div class="section-head">
+                    <div class="label-eyebrow">
+                        <span class="eyebrow-dot" aria-hidden="true"></span>
+                        <span>ExpenseTracker.pdf · Main Resource</span>
+                    </div>
+                    <h2>Engineering Stack &amp; Resources</h2>
+                    <p>Compact static overview of the native Android stack, reporting libraries, automation upgrades, and reference docs.</p>
+                </div>
+
+                <div class="resources-grid">
+                    <article class="resource-card">
+                        <div>
+                            <div class="resource-card-header">
+                                <span class="resource-step">01 · Core Tech Stack</span>
+                                <span class="resource-badge">From the Paper</span>
+                            </div>
+                            <h3>Android Studio, Java &amp; Firebase</h3>
+                            <ul class="resource-list" style="margin-top: 14px;">
+                                <li class="resource-item">
+                                    <div class="resource-term">App &amp; Material UI</div>
+                                    <div class="resource-desc">Android Studio with Java (<span class="resource-code">MainActivity.java</span>, <span class="resource-code">Register.java</span>) and XML Material Components (<span class="resource-code">LinearLayout</span>).</div>
+                                </li>
+                                <li class="resource-item">
+                                    <div class="resource-term">Auth &amp; Offline Sync</div>
+                                    <div class="resource-desc">Firebase Auth + Cloud Firestore / Realtime Database paired with SQLite local caching.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-footer">
+                            <span>Two-Tier Offline + Cloud Sync</span>
+                            <a href="web.html#register" class="resource-ext-link">Open Workspace &rarr;</a>
+                        </div>
+                    </article>
+
+                    <article class="resource-card">
+                        <div>
+                            <div class="resource-card-header">
+                                <span class="resource-step">02 · Essential Libraries</span>
+                                <span class="resource-badge">Feature Modules</span>
+                            </div>
+                            <h3>Charts, PDF &amp; Background Alerts</h3>
+                            <ul class="resource-list" style="margin-top: 14px;">
+                                <li class="resource-item">
+                                    <div class="resource-term">Charts &amp; PDF Statements</div>
+                                    <div class="resource-desc"><strong>MPAndroidChart</strong> for category pie charts; native <span class="resource-code">PdfDocument</span> API or <strong>iTextPDF</strong> for tabular exports.</div>
+                                </li>
+                                <li class="resource-item">
+                                    <div class="resource-term">Room Cache &amp; Reminders</div>
+                                    <div class="resource-desc"><strong>Room / SQLite</strong> for offline storage and <strong>WorkManager</strong> / <strong>AlarmManager</strong> for spending cap notifications.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-footer">
+                            <span>SDK Stack: MPAndroidChart · Room · WorkManager</span>
+                            <a href="web.html#register" class="resource-ext-link">Explore Modules &rarr;</a>
+                        </div>
+                    </article>
+
+                    <article class="resource-card">
+                        <div>
+                            <div class="resource-card-header">
+                                <span class="resource-step">03 · Future Scope</span>
+                                <span class="resource-badge">Upgrades</span>
+                            </div>
+                            <h3>OCR Receipts, SMS &amp; Kotlin</h3>
+                            <ul class="resource-list" style="margin-top: 14px;">
+                                <li class="resource-item">
+                                    <div class="resource-term">On-Device OCR &amp; SMS Parsing</div>
+                                    <div class="resource-desc"><strong>Google ML Kit</strong> for offline receipt scanning plus <span class="resource-code">BroadcastReceiver</span> (<span class="resource-code">SMS_RECEIVED</span>) for bank alerts.</div>
+                                </li>
+                                <li class="resource-item">
+                                    <div class="resource-term">Modern Stack Option</div>
+                                    <div class="resource-desc"><strong>Kotlin + Jetpack Compose</strong> with Firebase for cleaner UI and less boilerplate than Java + XML.</div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-footer">
+                            <span>ML Kit · BroadcastReceiver · Jetpack Compose</span>
+                            <a href="web.html#register" class="resource-ext-link">Try OCR &amp; SMS &rarr;</a>
+                        </div>
+                    </article>
+
+                    <article class="resource-card">
+                        <div>
+                            <div class="resource-card-header">
+                                <span class="resource-step">04 · Reference Templates</span>
+                                <span class="resource-badge">Docs &amp; GitHub</span>
+                            </div>
+                            <h3>Codelabs &amp; Search Tags</h3>
+                            <ul class="resource-list" style="margin-top: 14px;">
+                                <li class="resource-item">
+                                    <div class="resource-term">Firebase Codelabs &amp; Adapters</div>
+                                    <div class="resource-desc">Official Auth + CRUD guides and <span class="resource-code">RecyclerView</span> patterns (<span class="resource-code">MyAdapter.java</span>) for transaction lists.</div>
+                                </li>
+                                <li class="resource-item">
+                                    <div class="resource-term">GitHub Topics</div>
+                                    <div class="resource-tags">
+                                        <span class="resource-tag">expense-tracker-android</span>
+                                        <span class="resource-tag">mpandroidchart</span>
+                                        <span class="resource-tag">firebase-auth</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="resource-footer">
+                            <span>firebase.google.com/docs/android/setup</span>
+                            <a href="https://firebase.google.com/docs/android/setup" target="_blank" rel="noopener noreferrer" class="resource-ext-link">Open Firebase Docs &rarr;</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section id="reviews" class="section-shell section-divider">
+                <div class="reviews-header-row">
+                    <div class="section-head">
+                        <div class="label-eyebrow">
+                            <span class="eyebrow-dot" aria-hidden="true"></span>
+                            <span>User Reviews</span>
+                        </div>
+                        <h2>How people use Expense Tracker</h2>
+                        <p>Feedback from daily ledger, monthly cap, and analytics workflows across Spendwise.</p>
+                    </div>
+
+                    <div class="reviews-toolbar">
+                        <button type="button" class="scroll-track-btn" id="reviews-prev" aria-label="Scroll reviews left">&larr;</button>
+                        <button type="button" class="scroll-track-btn" id="reviews-next" aria-label="Scroll reviews right">&rarr;</button>
+                        <button type="button" class="btn-secondary" id="toggle-review-form">Add Review</button>
+                    </div>
+                </div>
+
+                <div class="reviews-track-wrap">
+                    <div class="reviews-track" id="reviews-track"></div>
+                </div>
+
+                <form class="review-form-panel" id="review-form">
+                    <div class="review-form-grid">
+                        <input type="text" class="zoho-input" id="rev-name" placeholder="Your name" required>
+                        <input type="text" class="zoho-input" id="rev-role" placeholder="Role (e.g. Product Designer)" required>
+                        <select class="zoho-input" id="rev-module">
+                            <option value="Daily Budget">Daily Budget</option>
+                            <option value="Category Caps">Category Caps</option>
+                            <option value="Visual Analytics">Visual Analytics</option>
+                            <option value="Budget Process">Budget Process</option>
+                        </select>
+                    </div>
+                    <textarea class="zoho-textarea" id="rev-quote" placeholder="Share how you track expenses or manage monthly caps..." required></textarea>
+                    <div style="display:flex; justify-content:flex-end; gap:8px;">
+                        <button type="button" class="btn-secondary" id="cancel-review-form">Cancel</button>
+                        <button type="submit" class="btn-primary">Post Review</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="section-shell section-divider">
+                <div class="cta-band">
+                    <div>
+                        <h2>Ready to organize your monthly ledger?</h2>
+                        <p>Create your account or sign in to authenticate and access your expense tracker dashboard.</p>
+                    </div>
+                    <div class="nav-cta-group">
+                        <a href="web.html" class="btn-ghost">Sign In</a>
+                        <a href="web.html#register" class="btn-primary" style="height:44px; padding:12px 24px;">Open Dashboard</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Dedicated Pricing View (displayed separately when Pricing is clicked) -->
+        <section id="pricing-view" class="section-shell pricing-view" aria-label="Pricing plans">
+            <div class="pricing-topbar">
+                <button type="button" class="btn-secondary" id="btn-back-overview">&larr; Back to Overview</button>
+                <div class="billing-toggle" role="group" aria-label="Billing cycle">
+                    <button type="button" class="billing-btn active" data-billing="quarterly">Quarterly</button>
+                    <button type="button" class="billing-btn" data-billing="annual">Annual (Save 25%)</button>
+                </div>
+            </div>
+
+            <div class="section-head">
+                <div class="label-eyebrow">
+                    <span class="eyebrow-dot" aria-hidden="true"></span>
+                    <span>Pricing Plans</span>
+                </div>
+                <h1 class="headline-display" style="font-size:52px;">Plans for every spending workflow</h1>
+                <p class="body-lead">Start free with core daily ledger tracking or upgrade when you need team seats and automated audit exports.</p>
+            </div>
+
+            <div class="pricing-grid">
+                <article class="pricing-card">
+                    <div>
+                        <div class="zoho-card-label">Personal</div>
+                        <h2 style="font-size:24px; color:var(--zoho-on-surface-strong); margin-top:8px;">Starter</h2>
+                        <div class="pricing-price">$0 <small>/ forever</small></div>
+                        <p>For individuals tracking daily UPI, card, and cash transactions.</p>
+                        <ul class="pricing-features">
+                            <li>Daily budget allowance tracker</li>
+                            <li>8 monthly category spending caps</li>
+                            <li>Local transaction ledger &amp; search</li>
+                        </ul>
+                    </div>
+                    <a href="web.html#register" class="btn-ghost" style="text-align:center;">Sign Up Free</a>
+                </article>
+
+                <article class="pricing-card featured">
+                    <div>
+                        <div class="zoho-card-label" style="color:var(--zoho-primary);">Recommended</div>
+                        <h2 style="font-size:24px; color:var(--zoho-on-surface-strong); margin-top:8px;">Individual</h2>
+                        <div class="pricing-price" id="open-price-indiv">$83 <small>/ quarter</small></div>
+                        <p>For freelancers, solo founders, and independent wealth planners.</p>
+                        <ul class="pricing-features">
+                            <li>Full analytics &amp; burn trajectory graphs</li>
+                            <li>Spending velocity &amp; cap breach alerts</li>
+                            <li>Full financial CSV &amp; ledger exports</li>
+                            <li>Single user account</li>
+                        </ul>
+                    </div>
+                    <a href="web.html#register" class="btn-primary" style="height:44px;">Get Started</a>
+                </article>
+
+                <article class="pricing-card">
+                    <div>
+                        <div class="zoho-card-label">Teams</div>
+                        <h2 style="font-size:24px; color:var(--zoho-on-surface-strong); margin-top:8px;">Company</h2>
+                        <div class="pricing-price" id="open-price-comp">$111 <small>/ quarter</small></div>
+                        <p>For startups, agencies, and family offices managing shared budgets.</p>
+                        <ul class="pricing-features">
+                            <li>Everything in Individual</li>
+                            <li>Up to 15 team seats per account</li>
+                            <li>Tax-ready ledger audit reports</li>
+                            <li>Custom webhook &amp; API access</li>
+                        </ul>
+                    </div>
+                    <a href="web.html#register" class="btn-ghost" style="text-align:center;">Sign Up Now</a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-meta">Smart Expense Tracker · Spendwise Local Platform</div>
+            <div class="footer-links">
+                <a href="web.html#register">Features</a>
+                <a href="web.html#register">Resources</a>
+                <a href="web.html#register">Solutions</a>
+                <a href="#pricing" id="footer-pricing-link">Pricing</a>
+                <a href="web.html">Sign In</a>
+                <a href="web.html#register">Register</a>
+            </div>
+        </div>
+    </footer>
+
+    <button type="button" class="scroll-fab" id="scroll-fab" aria-label="Scroll page">
+        <span class="scroll-fab-dot" aria-hidden="true"></span>
+        <span id="scroll-fab-label">Scroll to Reviews ↓</span>
+    </button>
+
+    <script>
+        (function () {
+            const DEFAULT_REVIEWS = [
+                {
+                    name: 'Rohan Kulkarni',
+                    role: 'Software Engineer · Bengaluru',
+                    module: 'Daily Budget',
+                    quote: 'Setting a ₹2,000 daily allowance stopped small UPI orders from adding up unnoticed by week three.',
+                    date: 'Dec 2026'
+                },
+                {
+                    name: 'Ananya Nair',
+                    role: 'Operations Lead · Kochi',
+                    module: 'Category Caps',
+                    quote: 'Having Food, Travel, and Shopping separated with caution states makes mid-month adjustments straightforward.',
+                    date: 'Nov 2026'
+                },
+                {
+                    name: 'Siddharth Mehta',
+                    role: 'Consultant · Mumbai',
+                    module: 'Visual Analytics',
+                    quote: 'The allocated vs. realized bar view shows right away which pool is drifting before month-end.',
+                    date: 'Nov 2026'
+                },
+                {
+                    name: 'Meera Iyer',
+                    role: 'Freelance Designer · Chennai',
+                    module: 'Budget Process',
+                    quote: 'The 50/30/20 calculator pairs well with moving leftover monthly buffers straight into Investment SIPs.',
+                    date: 'Oct 2026'
+                }
+            ];
+
+            const reviewsTrack = document.getElementById('reviews-track');
+            const prevBtn = document.getElementById('reviews-prev');
+            const nextBtn = document.getElementById('reviews-next');
+            const toggleFormBtn = document.getElementById('toggle-review-form');
+            const cancelFormBtn = document.getElementById('cancel-review-form');
+            const reviewForm = document.getElementById('review-form');
+
+            function loadReviews() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem('spendwise_reviews') || 'null');
+                    if (Array.isArray(saved) && saved.length) return saved;
+                } catch (e) {}
+                return DEFAULT_REVIEWS;
+            }
+
+            function escapeText(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function renderReviews() {
+                const list = loadReviews();
+                reviewsTrack.innerHTML = list.map(r => `
+                    <article class="review-card">
+                        <div>
+                            <div class="review-top">
+                                <span class="review-stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                                <span class="review-module-tag">${escapeText(r.module)}</span>
+                            </div>
+                            <p class="review-quote" style="margin-top:12px;">“${escapeText(r.quote)}”</p>
+                        </div>
+                        <div class="review-author">
+                            <div>
+                                <strong>${escapeText(r.name)}</strong>
+                                <span>${escapeText(r.role)}</span>
+                            </div>
+                            <span class="review-date">${escapeText(r.date)}</span>
+                        </div>
+                    </article>
+                `).join('');
+            }
+
+            prevBtn.addEventListener('click', () => {
+                reviewsTrack.scrollBy({ left: -400, behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                reviewsTrack.scrollBy({ left: 400, behavior: 'smooth' });
+            });
+
+            toggleFormBtn.addEventListener('click', () => {
+                reviewForm.classList.toggle('open');
+                if (reviewForm.classList.contains('open')) {
+                    document.getElementById('rev-name').focus();
+                }
+            });
+
+            cancelFormBtn.addEventListener('click', () => {
+                reviewForm.classList.remove('open');
+            });
+
+            reviewForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('rev-name').value.trim();
+                const role = document.getElementById('rev-role').value.trim();
+                const module = document.getElementById('rev-module').value;
+                const quote = document.getElementById('rev-quote').value.trim();
+                if (!name || !role || !quote) return;
+
+                const list = loadReviews();
+                list.unshift({ name, role, module, quote, date: 'Dec 2026' });
+                localStorage.setItem('spendwise_reviews', JSON.stringify(list));
+                reviewForm.reset();
+                reviewForm.classList.remove('open');
+                renderReviews();
+                reviewsTrack.scrollTo({ left: 0, behavior: 'smooth' });
+            });
+
+            renderReviews();
+
+            // Dedicated Pricing View Toggle & Billing Cycle
+            const landingOverview = document.getElementById('landing-overview');
+            const pricingView = document.getElementById('pricing-view');
+            const navPricingLink = document.getElementById('nav-pricing-link');
+            const footerPricingLink = document.getElementById('footer-pricing-link');
+            const backOverviewBtn = document.getElementById('btn-back-overview');
+            const brandHomeLink = document.getElementById('brand-home-link');
+            const billingBtns = document.querySelectorAll('.billing-btn');
+            const priceIndiv = document.getElementById('open-price-indiv');
+            const priceComp = document.getElementById('open-price-comp');
+
+            function showPricingView(pushHash) {
+                landingOverview.classList.add('hidden');
+                pricingView.classList.add('active');
+                if (pushHash) history.replaceState(null, '', '#pricing');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateScrollFab();
+            }
+
+            function showOverviewView() {
+                pricingView.classList.remove('active');
+                landingOverview.classList.remove('hidden');
+                history.replaceState(null, '', window.location.pathname);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                updateScrollFab();
+            }
+
+            [navPricingLink, footerPricingLink].forEach(link => {
+                if (link) {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        showPricingView(true);
+                    });
+                }
+            });
+
+            if (backOverviewBtn) backOverviewBtn.addEventListener('click', showOverviewView);
+
+            if (brandHomeLink) {
+                brandHomeLink.addEventListener('click', (e) => {
+                    if (pricingView.classList.contains('active')) {
+                        e.preventDefault();
+                        showOverviewView();
+                    }
+                });
+            }
+
+            billingBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    billingBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const isAnnual = btn.dataset.billing === 'annual';
+                    priceIndiv.innerHTML = isAnnual
+                        ? '$249 <small>/ year</small>'
+                        : '$83 <small>/ quarter</small>';
+                    priceComp.innerHTML = isAnnual
+                        ? '$339 <small>/ year</small>'
+                        : '$111 <small>/ quarter</small>';
+                });
+            });
+
+            if (window.location.hash === '#pricing') {
+                showPricingView(false);
+            }
+
+            // Floating Scroll Button
+            const scrollFab = document.getElementById('scroll-fab');
+            const scrollFabLabel = document.getElementById('scroll-fab-label');
+
+            function updateScrollFab() {
+                if (pricingView.classList.contains('active')) {
+                    scrollFabLabel.textContent = window.scrollY > 120 ? 'Back to Top ↑' : 'Back to Overview ←';
+                    scrollFab.dataset.mode = window.scrollY > 120 ? 'top' : 'overview';
+                    return;
+                }
+                if (window.scrollY > 280) {
+                    scrollFabLabel.textContent = 'Back to Top ↑';
+                    scrollFab.dataset.mode = 'top';
+                } else {
+                    scrollFabLabel.textContent = 'Scroll to Reviews ↓';
+                    scrollFab.dataset.mode = 'reviews';
+                }
+            }
+
+            scrollFab.addEventListener('click', () => {
+                if (scrollFab.dataset.mode === 'top') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (scrollFab.dataset.mode === 'overview') {
+                    showOverviewView();
+                } else {
+                    document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            window.addEventListener('scroll', updateScrollFab, { passive: true });
+            updateScrollFab();
+        })();
+    </script>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById('galton-canvas');
+            const ctx = canvas.getContext('2d');
+            const totalEl = document.getElementById('galton-total');
+            const topBucketEl = document.getElementById('galton-top-bucket');
+            const dropBatchBtn = document.getElementById('btn-drop-batch');
+            const resetBtn = document.getElementById('btn-reset-board');
+
+            const BUCKETS = [
+                { label: 'Bills', color: '#808080' },
+                { label: 'Travel', color: '#2E7BF8' },
+                { label: 'Food', color: '#E42527' },
+                { label: 'Shop', color: '#AAAAAA' },
+                { label: 'Health', color: '#999999' },
+                { label: 'Invest', color: '#0047FF' },
+                { label: 'Save', color: '#FFFFFF' }
+            ];
+
+            const ROWS = 6;
+            const UNIT_INR = 500;
+
+            let width = 0;
+            let height = 0;
+            let dpr = 1;
+            let pegs = [];
+            let balls = [];
+            let counts = new Array(BUCKETS.length).fill(0);
+            let pendingDrops = 0;
+            let frameCount = 0;
+
+            function layout() {
+                const rect = canvas.getBoundingClientRect();
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                pegs = [];
+                const topY = 54;
+                const boardBottomY = height - 122;
+                const rowStep = (boardBottomY - topY) / ROWS;
+                const colStep = Math.min(54, (width - 88) / (ROWS + 1));
+
+                for (let r = 0; r < ROWS; r++) {
+                    const cols = r + 1;
+                    const rowWidth = (cols - 1) * colStep;
+                    const startX = width / 2 - rowWidth / 2;
+                    const y = topY + r * rowStep;
+                    for (let c = 0; c < cols; c++) {
+                        pegs.push({
+                            x: startX + c * colStep,
+                            y,
+                            hitAlpha: 0
+                        });
+                    }
+                }
+            }
+
+            function spawnBall(customX) {
+                const startX = typeof customX === 'number'
+                    ? Math.max(width / 2 - 22, Math.min(width / 2 + 22, customX))
+                    : width / 2 + (Math.random() - 0.5) * 6;
+
+                balls.push({
+                    x: startX,
+                    y: 18,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    vy: 0.85,
+                    radius: 4.5,
+                    color: Math.random() > 0.35 ? '#E42527' : '#2E7BF8'
+                });
+            }
+
+            function updateStats() {
+                const totalCount = counts.reduce((sum, v) => sum + v, 0);
+                totalEl.textContent = `₹ ${(totalCount * UNIT_INR).toLocaleString('en-IN')}`;
+                let bestIdx = 0;
+                for (let i = 1; i < counts.length; i++) {
+                    if (counts[i] > counts[bestIdx]) bestIdx = i;
+                }
+                topBucketEl.textContent = `${BUCKETS[bestIdx].label} (₹ ${(counts[bestIdx] * UNIT_INR).toLocaleString('en-IN')})`;
+            }
+
+            function step() {
+                frameCount++;
+                if (pendingDrops > 0 && frameCount % 5 === 0) {
+                    spawnBall();
+                    pendingDrops--;
+                }
+
+                const boardBottomY = height - 122;
+                const colStep = Math.min(54, (width - 88) / (ROWS + 1));
+                const bucketBaseY = height - 28;
+                const bucketZoneTop = boardBottomY + 14;
+                const totalSpan = BUCKETS.length * colStep;
+                const leftEdge = width / 2 - totalSpan / 2;
+
+                for (let i = balls.length - 1; i >= 0; i--) {
+                    const b = balls[i];
+                    b.vy += 0.24;
+                    b.vx *= 0.985;
+                    b.x += b.vx;
+                    b.y += b.vy;
+
+                    if (b.x < 28) { b.x = 28; b.vx = Math.abs(b.vx) * 0.6; }
+                    if (b.x > width - 28) { b.x = width - 28; b.vx = -Math.abs(b.vx) * 0.6; }
+
+                    for (let p = 0; p < pegs.length; p++) {
+                        const peg = pegs[p];
+                        const dx = b.x - peg.x;
+                        const dy = b.y - peg.y;
+                        const minDist = b.radius + 3.5;
+                        const distSq = dx * dx + dy * dy;
+                        if (distSq < minDist * minDist && distSq > 0.0001) {
+                            const dist = Math.sqrt(distSq);
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            b.x = peg.x + nx * minDist;
+                            b.y = peg.y + ny * minDist;
+
+                            const dir = Math.abs(dx) < 0.8
+                                ? (Math.random() < 0.5 ? 1 : -1)
+                                : (dx > 0 ? 1 : -1);
+                            b.vx = dir * (1.2 + Math.random() * 0.65);
+                            b.vy = Math.max(0.5, -Math.abs(b.vy) * 0.35);
+                            peg.hitAlpha = 1;
+                        }
+                    }
+
+                    if (b.y >= bucketZoneTop) {
+                        let idx = Math.floor((b.x - leftEdge) / colStep);
+                        idx = Math.max(0, Math.min(BUCKETS.length - 1, idx));
+                        counts[idx]++;
+                        balls.splice(i, 1);
+                        updateStats();
+                    }
+                }
+
+                ctx.clearRect(0, 0, width, height);
+
+                ctx.strokeStyle = '#272727';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(24, bucketBaseY);
+                ctx.lineTo(width - 24, bucketBaseY);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.beginPath();
+                ctx.moveTo(width / 2 - 28, 12);
+                ctx.lineTo(width / 2 - 12, 32);
+                ctx.moveTo(width / 2 + 28, 12);
+                ctx.lineTo(width / 2 + 12, 32);
+                ctx.stroke();
+
+                for (let p = 0; p < pegs.length; p++) {
+                    const peg = pegs[p];
+                    if (peg.hitAlpha > 0) peg.hitAlpha = Math.max(0, peg.hitAlpha - 0.06);
+                    ctx.beginPath();
+                    ctx.arc(peg.x, peg.y, 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = peg.hitAlpha > 0
+                        ? `rgba(228, 37, 39, ${0.4 + peg.hitAlpha * 0.6})`
+                        : '#444444';
+                    ctx.fill();
+                }
+
+                const maxCount = Math.max(8, ...counts);
+                const maxBarH = bucketBaseY - bucketZoneTop - 4;
+                const barWidth = Math.max(20, colStep - 12);
+
+                for (let i = 0; i < BUCKETS.length; i++) {
+                    const cx = leftEdge + i * colStep + colStep / 2;
+                    const barH = (counts[i] / maxCount) * maxBarH;
+
+                    if (i > 0) {
+                        ctx.strokeStyle = '#272727';
+                        ctx.beginPath();
+                        ctx.moveTo(leftEdge + i * colStep, bucketZoneTop);
+                        ctx.lineTo(leftEdge + i * colStep, bucketBaseY);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(cx - barWidth / 2, bucketZoneTop + 4, barWidth, maxBarH);
+
+                    if (barH > 0) {
+                        ctx.fillStyle = BUCKETS[i].color;
+                        ctx.fillRect(cx - barWidth / 2, bucketBaseY - barH, barWidth, barH);
+                    }
+
+                    ctx.fillStyle = '#AAAAAA';
+                    ctx.font = '600 11px "Zoho Puvi", -apple-system, BlinkMacSystemFont, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(BUCKETS[i].label, cx, bucketBaseY + 16);
+
+                    if (counts[i] > 0) {
+                        ctx.fillStyle = '#999999';
+                        ctx.font = '400 10px "Zoho Puvi", -apple-system, BlinkMacSystemFont, sans-serif';
+                        ctx.fillText(`₹${(counts[i] * UNIT_INR / 1000).toFixed(1)}k`, cx, bucketBaseY - barH - 6);
+                    }
+                }
+
+                for (let i = 0; i < balls.length; i++) {
+                    const b = balls[i];
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = b.color;
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(step);
+            }
+
+            function seedDemo() {
+                counts = [2, 4, 7, 5, 3, 5, 4];
+                balls = [];
+                pendingDrops = 10;
+                updateStats();
+            }
+
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                spawnBall(e.clientX - rect.left);
+            });
+
+            dropBatchBtn.addEventListener('click', () => {
+                pendingDrops += 10;
+            });
+
+            resetBtn.addEventListener('click', () => {
+                counts.fill(0);
+                balls = [];
+                pendingDrops = 12;
+                updateStats();
+            });
+
+            window.addEventListener('resize', layout);
+            layout();
+            seedDemo();
+            requestAnimationFrame(step);
+        })();
+    </script>
+</body>
+
+</html>
