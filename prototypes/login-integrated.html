@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Expense Tracker login">
+    <title>Log in | Smart Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --ink: #14213d;
+            --muted: #718096;
+            --mint: #4ade80;
+            --emerald: #15803d;
+            --paper: #f5f8f6;
+            --line: #d9e2dc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            overflow-x: hidden;
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            background: radial-gradient(circle at 14% 15%, #d6f9e5 0 11%, transparent 25%), radial-gradient(circle at 84% 82%, #dbeafe 0 10%, transparent 27%), #eef3f0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .42;
+            background-image: linear-gradient(rgba(20, 33, 61, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 33, 61, .035) 1px, transparent 1px);
+            background-size: 34px 34px;
+            mask-image: linear-gradient(to bottom, black, transparent);
+        }
+
+        .page-shell {
+            width: min(1160px, calc(100% - 2rem));
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1fr;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .8);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, .78);
+            box-shadow: 0 30px 70px rgba(25, 62, 47, .17), 0 8px 18px rgba(25, 62, 47, .08);
+            backdrop-filter: blur(18px);
+        }
+
+        .login-panel {
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            margin-bottom: 2.8rem;
+            font-family: Manrope, sans-serif;
+            font-weight: 800;
+            letter-spacing: -.04em;
+        }
+
+        .brand-mark {
+            width: 31px;
+            height: 31px;
+            padding: 6px;
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            border-radius: 9px;
+            background: linear-gradient(145deg, #64e99b, #129c57);
+            box-shadow: inset 1px 1px 1px rgba(255, 255, 255, .55), 0 6px 0 #0c6b3b, 0 10px 15px rgba(18, 156, 87, .28);
+            transform: rotate(-4deg);
+        }
+
+        .brand-mark span {
+            flex: 1;
+            background: white;
+            border-radius: 2px 2px 1px 1px;
+        }
+
+        .brand-mark span:nth-child(1) {
+            height: 42%
+        }
+
+        .brand-mark span:nth-child(2) {
+            height: 100%
+        }
+
+        .brand-mark span:nth-child(3) {
+            height: 67%
+        }
+
+        .eyebrow {
+            margin-bottom: .55rem;
+            color: var(--emerald);
+            font-size: .73rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font: 800 clamp(2rem, 4vw, 2.8rem)/1.08 Manrope, sans-serif;
+            letter-spacing: -.055em;
+        }
+
+        .subtitle {
+            max-width: 390px;
+            margin: 1rem 0 2rem;
+            color: var(--muted);
+            font-size: .98rem;
+            line-height: 1.55;
+        }
+
+        form {
+            max-width: 430px;
+        }
+
+        .field-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .field-group label {
+            display: block;
+            margin-bottom: .45rem;
+            font-size: .84rem;
+            font-weight: 700;
+        }
+
+        .field-group input {
+            width: 100%;
+            padding: .86rem 1rem;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            outline: none;
+            background: rgba(255, 255, 255, .72);
+            color: var(--ink);
+            font: inherit;
+            transition: .2s ease;
+        }
+
+        .field-group input:hover {
+            border-color: #a7b9ad
+        }
+
+        .field-group input:focus {
+            border-color: #32b76b;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, .15);
+            background: white
+        }
+
+        .field-error {
+            min-height: .8rem;
+            margin-top: .25rem;
+            color: #dc2626;
+            font-size: .72rem
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 3rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: .68rem;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: .25rem;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .eye-icon {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: .15rem 0 1.45rem;
+            font-size: .82rem;
+        }
+
+        .remember-option {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .remember-option input {
+            accent-color: #16a34a
+        }
+
+        .text-link {
+            color: #168545;
+            font-weight: 700;
+            text-decoration: none
+        }
+
+        .text-link:hover {
+            text-decoration: underline
+        }
+
+        .login-button {
+            width: 100%;
+            padding: .9rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .55rem;
+            border: 0;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(135deg, #28bc68, #108241);
+            box-shadow: 0 6px 0 #0a6532, 0 13px 19px rgba(16, 130, 65, .24);
+            cursor: pointer;
+            font: 700 .94rem inherit;
+            transition: transform .15s, box-shadow .15s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #0a6532, 0 16px 22px rgba(16, 130, 65, .27)
+        }
+
+        .login-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0a6532
+        }
+
+        .form-status {
+            min-height: 1.2rem;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: .82rem
+        }
+
+        .signup-prompt {
+            margin-top: 1.3rem;
+            color: var(--muted);
+            font-size: .84rem;
+            text-align: center;
+            max-width: 430px
+        }
+
+        .visual-panel {
+            position: relative;
+            display: none;
+            overflow: hidden;
+            padding: 3.25rem;
+            color: white;
+            background: linear-gradient(145deg, #0a432f, #0b6b44 50%, #07563c);
+            perspective: 1100px;
+            isolation: isolate;
+        }
+
+        .visual-panel::before,
+        .visual-panel::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(1px);
+            opacity: .36;
+            z-index: -1
+        }
+
+        .visual-panel::before {
+            width: 390px;
+            height: 390px;
+            right: -180px;
+            top: -130px;
+            background: #5eea9b
+        }
+
+        .visual-panel::after {
+            width: 240px;
+            height: 240px;
+            left: -145px;
+            bottom: -115px;
+            background: #2cb7e8
+        }
+
+        .visual-kicker {
+            color: #a7f3c5;
+            font-size: .73rem;
+            font-weight: 700;
+            letter-spacing: .11em;
+            text-transform: uppercase
+        }
+
+        .visual-panel h2 {
+            max-width: 310px;
+            margin: .8rem 0 1rem;
+            font: 800 clamp(2rem, 3.2vw, 2.65rem)/1.1 Manrope, sans-serif;
+            letter-spacing: -.055em
+        }
+
+        .visual-panel h2 em {
+            color: #82f7b1;
+            font-style: normal
+        }
+
+        .visual-copy {
+            max-width: 330px;
+            color: #d6f4e2;
+            font-size: .91rem;
+            line-height: 1.55
+        }
+
+        .scene {
+            height: 340px;
+            margin-top: 1rem;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform .25s ease-out;
+        }
+
+        .shadow {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            bottom: 8px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(0, 21, 12, .43);
+            filter: blur(18px);
+            transform: translateZ(-50px)
+        }
+
+        .budget-card {
+            position: absolute;
+            width: 265px;
+            padding: 1.05rem 1.15rem;
+            border: 1px solid rgba(255, 255, 255, .26);
+            border-radius: 17px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, .29), rgba(255, 255, 255, .09));
+            box-shadow: 10px 18px 25px rgba(0, 31, 18, .24), inset 1px 1px 1px rgba(255, 255, 255, .28);
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+        }
+
+        .balance-card {
+            top: 24px;
+            left: 7px;
+            transform: rotateX(5deg) rotateY(-12deg) translateZ(40px)
+        }
+
+        .chart-card {
+            right: -22px;
+            bottom: 31px;
+            transform: rotateX(9deg) rotateY(13deg) translateZ(50px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            color: #d6f4e2;
+            font-size: .74rem
+        }
+
+        .balance {
+            margin: .65rem 0 .85rem;
+            font: 800 1.7rem Manrope, sans-serif;
+            letter-spacing: -.06em
+        }
+
+        .balance-card hr {
+            border: 0;
+            border-top: 1px solid rgba(255, 255, 255, .2)
+        }
+
+        .expense-row {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            margin-top: .72rem;
+            font-size: .75rem
+        }
+
+        .tiny-icon {
+            width: 25px;
+            height: 25px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .18)
+        }
+
+        .expense-row strong {
+            margin-left: auto
+        }
+
+        .card-title {
+            font-size: .79rem
+        }
+
+        .chart-total {
+            margin: .3rem 0 .75rem;
+            font: 800 1.25rem Manrope, sans-serif
+        }
+
+        .bars {
+            height: 72px;
+            display: flex;
+            align-items: end;
+            gap: 7px;
+            border-bottom: 1px solid rgba(255, 255, 255, .22)
+        }
+
+        .bars i {
+            flex: 1;
+            border-radius: 4px 4px 0 0;
+            background: rgba(255, 255, 255, .3)
+        }
+
+        .bars i.active {
+            background: #8cf3b6;
+            box-shadow: 0 0 12px #8cf3b6
+        }
+
+        .coin {
+            position: absolute;
+            right: 10px;
+            top: 4px;
+            width: 67px;
+            height: 67px;
+            display: grid;
+            place-items: center;
+            border: 5px solid #f7ce62;
+            border-radius: 50%;
+            color: #896006;
+            background: linear-gradient(135deg, #fff1a7, #e7ad2b);
+            box-shadow: 6px 10px 0 #ad7211, 10px 18px 18px rgba(0, 30, 16, .25);
+            font: 800 2rem Manrope, sans-serif;
+            transform: rotateY(-27deg) rotateZ(14deg) translateZ(90px);
+            animation: float 3.2s ease-in-out infinite
+        }
+
+        .tag {
+            position: absolute;
+            left: 25px;
+            bottom: 7px;
+            padding: .48rem .7rem;
+            border-radius: 9px;
+            background: #fff;
+            color: #167443;
+            box-shadow: 6px 8px 15px rgba(0, 30, 16, .22);
+            font-size: .72rem;
+            font-weight: 800;
+            transform: rotate(-7deg) translateZ(100px)
+        }
+
+        .visual-footer {
+            position: absolute;
+            left: 3.25rem;
+            right: 3.25rem;
+            bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            color: #b3dbc3;
+            font-size: .78rem
+        }
+
+        @keyframes float {
+            50% {
+                transform: rotateY(-27deg) rotateZ(14deg) translateY(-11px) translateZ(90px)
+            }
+        }
+
+        @media(min-width:850px) {
+            .page-shell {
+                grid-template-columns: 1.04fr .96fr
+            }
+
+            .login-panel {
+                padding: 3.4rem 4rem
+            }
+
+            .visual-panel {
+                display: block
+            }
+        }
+
+        @media(max-width:500px) {
+            .login-panel {
+                padding: 2.1rem 1.5rem
+            }
+
+            .form-options {
+                gap: 1rem;
+                align-items: flex-start
+            }
+
+            .brand {
+                margin-bottom: 2rem
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page-shell">
+        <section class="login-panel" aria-labelledby="welcome-heading">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span>spendwise</span>
+            </div>
+            <div class="intro">
+                <p class="eyebrow">Smart expense tracker</p>
+                <h1 id="welcome-heading">Welcome back.</h1>
+                <p class="subtitle">Your money has a story. Pick up where you left off and make the next chapter count.
+                </p>
+            </div>
+            <form id="login-form" novalidate>
+                <div class="field-group"><label for="email">Email address</label><input type="email" id="email"
+                        name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error">
+                    <p class="field-error" id="email-error" role="alert"></p>
+                </div>
+                <div class="field-group"><label for="password">Password</label>
+                    <div class="password-wrap"><input type="password" id="password" name="password"
+                            autocomplete="current-password" placeholder="Enter your password"
+                            aria-describedby="password-error"><button class="password-toggle" type="button"
+                            id="password-toggle" aria-label="Show password" aria-pressed="false"><svg class="eye-icon"
+                                viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                                <circle cx="12" cy="12" r="2.5"></circle>
+                            </svg></button></div>
+                    <p class="field-error" id="password-error" role="alert"></p>
+                </div>
+                <div class="form-options"><label class="remember-option" for="remember"><input type="checkbox"
+                            id="remember" name="remember"><span>Remember me</span></label><a href="#forgot-password"
+                        class="text-link">Forgot password?</a></div>
+                <button class="login-button" type="submit"><span>Log in to your space</span><span
+                        aria-hidden="true">→</span></button>
+                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <p class="signup-prompt">New around here? <a href="signup.html" class="text-link">Create an account</a></p>
+        </section>
+        <aside class="visual-panel" aria-label="3D expense overview">
+            <p class="visual-kicker">A clearer view of your day-to-day</p>
+            <h2>Make every<br><em>rupee</em> count.</h2>
+            <p class="visual-copy">See where your money goes, build better habits, and move toward the goals that
+                matter.</p>
+            <div class="scene" id="scene" aria-hidden="true">
+                <div class="shadow"></div>
+                <div class="coin">₹</div>
+                <div class="budget-card balance-card">
+                    <div class="card-top"><span>Available balance</span><span>•••</span></div>
+                    <div class="balance">₹ 48,250</div>
+                    <hr>
+                    <div class="expense-row"><span class="tiny-icon">☕</span><span>Food &amp;
+                            drinks</span><strong>₹1,280</strong></div>
+                </div>
+                <div class="budget-card chart-card">
+                    <p class="card-title">This month's spending</p>
+                    <p class="chart-total">₹ 12,450 <span style="font:700 .68rem 'DM Sans';color:#a7f3c5">+12.8%</span>
+                    </p>
+                    <div class="bars"><i style="height:42%"></i><i style="height:58%"></i><i style="height:46%"></i><i
+                            style="height:75%"></i><i class="active" style="height:94%"></i><i style="height:68%"></i>
+                    </div>
+                </div><span class="tag">✦ On track</span>
+            </div>
+            <p class="visual-footer"><span>Your finances, in focus</span><span>↗</span></p>
+        </aside>
+    </main>
+    <script>
+        const toggle = document.querySelector('#password-toggle'), password = document.querySelector('#password'), email = document.querySelector('#email'), emailError = document.querySelector('#email-error'), passwordError = document.querySelector('#password-error'), status = document.querySelector('#form-status');
+        const getEmailMessage = () => email.value.trim() ? '' : 'Email is required.';
+        const getPasswordMessage = () => password.value ? '' : 'Password is required.';
+        const validateCredentials = () => { emailError.textContent = getEmailMessage(); passwordError.textContent = getPasswordMessage(); const valid = !emailError.textContent && !passwordError.textContent; status.textContent = valid ? 'Credentials look good. Ready to log you in.' : 'Please correct the highlighted fields.'; status.style.color = valid ? '#168545' : '#dc2626'; return valid; };
+        toggle.addEventListener('click', () => { const visible = password.type === 'text'; password.type = visible ? 'password' : 'text'; toggle.setAttribute('aria-label', visible ? 'Show password' : 'Hide password'); toggle.setAttribute('aria-pressed', String(!visible)); });
+        email.addEventListener('input', validateCredentials); password.addEventListener('input', validateCredentials);
+        document.querySelector('#login-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!validateCredentials()) return;
+
+            status.textContent = 'Signing you in...';
+            status.style.color = '#718096';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email.value.trim(), password: password.value })
+                });
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok || !data.success) throw new Error(data.message || 'Login failed.');
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                status.textContent = 'Login successful.';
+                status.style.color = '#168545';
+            } catch (error) {
+                status.textContent = error instanceof TypeError ? 'Unable to reach the server. Please try again.' : error.message;
+                status.style.color = '#dc2626';
+            }
+        });
+        const scene = document.querySelector('#scene'); document.querySelector('.visual-panel').addEventListener('pointermove', e => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; scene.style.transform = `rotateY(${x * 9}deg) rotateX(${-y * 7}deg)`; }); document.querySelector('.visual-panel').addEventListener('pointerleave', () => scene.style.transform = 'rotateY(0) rotateX(0)');
+    </script>
+</body>
+
+</html>

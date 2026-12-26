@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Expense Tracker login prototype">
+  <title>Log in | Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="login-panel" aria-labelledby="welcome-heading">
+      <div class="brand-mark" aria-label="Smart Expense Tracker logo">
+        <span class="brand-mark__bar brand-mark__bar--short"></span>
+        <span class="brand-mark__bar brand-mark__bar--tall"></span>
+        <span class="brand-mark__bar brand-mark__bar--medium"></span>
+      </div>
+
+      <div class="intro">
+        <p class="eyebrow">Smart Expense Tracker</p>
+        <h1 id="welcome-heading">Welcome back</h1>
+        <p class="subtitle">Take control of your money, one clear choice at a time.</p>
+      </div>
+
+      <form class="login-form" id="login-form" novalidate>
+        <div class="field-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" aria-describedby="email-error">
+          <p class="field-error" id="email-error" role="alert"></p>
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="password-error">
+            <button class="password-toggle" type="button" id="password-toggle" aria-label="Show password" aria-pressed="false">
+              <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"></path>
+                <circle cx="12" cy="12" r="2.5"></circle>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="password-error" role="alert"></p>
+        </div>
+
+        <div class="form-options">
+          <label class="remember-option" for="remember">
+            <input type="checkbox" id="remember" name="remember">
+            <span class="checkmark" aria-hidden="true"></span>
+            <span>Remember me</span>
+          </label>
+          <a href="#forgot-password" class="text-link">Forgot password?</a>
+        </div>
+
+        <button class="login-button" type="submit">
+          <span>Log in</span>
+          <span class="button-arrow" aria-hidden="true">&#8594;</span>
+        </button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="signup-prompt">Don&apos;t have an account? <a href="#sign-up" class="text-link">Sign up</a></p>
+    </section>
+
+    <aside class="visual-panel" aria-label="Expense tracking overview">
+      <div class="visual-panel__content">
+        <p class="visual-kicker">A clearer view of your day-to-day</p>
+        <h2>Make every<br><em>rupee</em> count.</h2>
+        <p class="visual-copy">See where your money goes, build better habits, and move toward the goals that matter.</p>
+        <div class="mini-chart" aria-hidden="true">
+          <div class="mini-chart__heading"><span>Monthly overview</span><strong>+12.8%</strong></div>
+          <div class="chart-bars"><i style="height: 38%"></i><i style="height: 52%"></i><i style="height: 44%"></i><i style="height: 68%"></i><i style="height: 61%"></i><i class="active" style="height: 86%"></i><i style="height: 73%"></i></div>
+          <div class="chart-labels"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span></div>
+        </div>
+      </div>
+      <p class="visual-footer">Your finances, in focus <span>&#8599;</span></p>
+    </aside>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
