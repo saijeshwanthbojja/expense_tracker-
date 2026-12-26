@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise - Personal cash flow, daily allowance, and monthly budget ledger">
+    <title>Main Summary | Spendwise</title>
+    <link rel="stylesheet" href="shared.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Global Filter & Utility Controls Bar */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+        }
+
+        .controls-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .ctrl-select,
+        .ctrl-input {
+            height: 34px;
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 0 10px;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 150ms var(--ease-out);
+        }
+
+        .ctrl-select:focus,
+        .ctrl-input:focus {
+            border-color: var(--line-active);
+        }
+
+        .btn-ctrl {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+        }
+
+        .btn-ctrl:hover {
+            color: var(--ink);
+            border-color: var(--line-active);
+            background: #2b2b2e;
+        }
+
+        .custom-range-wrap {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .custom-range-wrap.open {
+            display: inline-flex;
+        }
+
+        /* 2-Column Spending Insights */
+        .insights-split {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 960px) {
+            .insights-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-box {
+            position: relative;
+            height: 240px;
+            width: 100%;
+        }
+
+        .slice-filter-pill {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--mint);
+            border: 1px solid var(--accent-border);
+            cursor: pointer;
+        }
+
+        .slice-filter-pill.visible {
+            display: inline-flex;
+        }
+
+        /* Main Split: Transactions Table + Right Rail */
+        .summary-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .summary-split {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ledger-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .ledger-search {
+            flex: 1;
+            min-width: 160px;
+            height: 34px;
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 0 10px;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .ledger-search:focus {
+            border-color: var(--line-active);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .tx-amt-cell {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            text-align: right;
+            color: var(--ink);
+        }
+
+        .tx-amt-cell.income {
+            color: var(--mint);
+        }
+
+        .tx-amt-cell.transfer {
+            color: var(--muted);
+        }
+
+        .row-action-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 12px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .row-action-btn:hover {
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+        .row-action-btn.del:hover {
+            color: var(--danger);
+            border-color: rgba(229, 72, 77, 0.35);
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 12px;
+            margin-top: 8px;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        /* Category Budget Limits Progress List */
+        .budget-limit-row {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .budget-limit-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .budget-limit-row:first-child {
+            padding-top: 0;
+        }
+
+        .budget-limit-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .budget-limit-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink);
+        }
+
+        .budget-limit-nums {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--ink-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn-limit-edit {
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-family: inherit;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-limit-edit:hover {
+            color: var(--ink);
+            border-color: var(--line-active);
+        }
+
+        .limit-track {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .limit-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 220ms var(--ease-out);
+        }
+
+        .module-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .module-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid transparent;
+            text-decoration: none;
+            color: inherit;
+            transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .module-row:hover {
+            background: var(--bg-elevated);
+            border-color: var(--line);
+        }
+
+        .module-row svg {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            color: var(--muted);
+            flex-shrink: 0;
+            transition: color 150ms var(--ease-out);
+        }
+
+        .module-row:hover svg {
+            color: var(--accent);
+        }
+
+        .module-row h3 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 2px;
+        }
+
+        .module-row p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+
+        .panel-meta {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .panel-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .panel-link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .wallet-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .wallet-row:last-child {
+            border-bottom: none;
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="brand-title">spendwise</div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link active"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link"><span>Budget Process</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                    <span>Signed in as</span>
+                    <strong class="user-name-display">Alex Explorer</strong>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Main summary</h1>
+                <p>Monthly cash flow, daily allowance, and net savings in INR</p>
+            </div>
+            <div class="page-top-actions">
+                <button class="quick-add-btn trigger-add-modal">
+                    <span>Add expense</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Global Filters & Data Portability Controls -->
+        <section class="controls-bar" aria-label="Global dashboard filters and utilities">
+            <div class="controls-group">
+                <select id="global-date-range" class="ctrl-select" aria-label="Date range">
+                    <option value="this_month" selected>This Month</option>
+                    <option value="last_month">Last Month</option>
+                    <option value="last_7_days">Last 7 Days</option>
+                    <option value="custom">Custom Range</option>
+                </select>
+                <div class="custom-range-wrap" id="custom-range-wrap">
+                    <input type="date" id="custom-start-date" class="ctrl-input" aria-label="Start date">
+                    <span style="color:var(--muted); font-size:12px;">to</span>
+                    <input type="date" id="custom-end-date" class="ctrl-input" aria-label="End date">
+                </div>
+                <select id="global-account-filter" class="ctrl-select" aria-label="Account filter">
+                    <option value="all">All Accounts</option>
+                    <option value="UPI / QR">Bank / UPI</option>
+                    <option value="Cash">Cash</option>
+                    <option value="Credit Card">Credit Card</option>
+                </select>
+            </div>
+
+            <div class="controls-group">
+                <button type="button" class="btn-ctrl" id="btn-export-csv">Export CSV</button>
+                <a href="add-expense.html#csv" class="btn-ctrl">Import CSV</a>
+                <button type="button" class="btn-ctrl" id="btn-manage-wallets">Manage Wallets</button>
+            </div>
+        </section>
+
+        <!-- KPI Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card balance">
+                <div class="kpi-header">
+                    <span class="kpi-label">Available liquidity</span>
+                </div>
+                <div class="kpi-val" id="kpi-balance">₹ 1,48,250</div>
+                <div class="kpi-sub trend-green">
+                    <span>Across active wallets</span>
+                </div>
+            </div>
+
+            <div class="kpi-card income">
+                <div class="kpi-header">
+                    <span class="kpi-label">Monthly income</span>
+                </div>
+                <div class="kpi-val" id="kpi-income">₹ 85,000</div>
+                <div class="kpi-sub">
+                    <span>Credited inflows</span>
+                </div>
+            </div>
+
+            <div class="kpi-card expense">
+                <div class="kpi-header">
+                    <span class="kpi-label">Monthly expenses</span>
+                </div>
+                <div class="kpi-val" id="kpi-expense">₹ 38,420</div>
+                <div class="kpi-sub trend-orange">
+                    <span id="kpi-budget-percent">45.2%</span>
+                    <span>of ₹ 85,000 cap</span>
+                </div>
+            </div>
+
+            <div class="kpi-card savings">
+                <div class="kpi-header">
+                    <span class="kpi-label">Net cash flow &amp; savings</span>
+                </div>
+                <div class="kpi-val" id="kpi-savings">54.8%</div>
+                <div class="kpi-sub">
+                    <span class="badge badge-green" id="kpi-net-cashflow">+₹ 46,580</span>
+                    <span>Target 50.0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2-Column Spending Insights Panel -->
+        <section class="insights-split" aria-label="Spending insights">
+            <div class="panel" style="margin-bottom:0;">
+                <div class="panel-header">
+                    <h2 class="panel-title">Spending by category</h2>
+                    <button type="button" class="slice-filter-pill" id="btn-clear-slice-filter" title="Clear category filter">
+                        <span id="slice-filter-label">Category</span> &times;
+                    </button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="dashDonutChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+                <div class="panel-header">
+                    <h2 class="panel-title">Daily spending trend</h2>
+                    <span class="panel-meta">Selected period</span>
+                </div>
+                <div class="chart-box">
+                    <canvas id="dashBarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Split: Interactive Transactions Table + Category Budget Limits & Modules -->
+        <section class="summary-split">
+            <div class="panel" style="margin-bottom: 0;" id="recent-ledger-panel">
+                <div class="panel-header">
+                    <h2 class="panel-title">Recent transactions</h2>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="panel-meta">Today <span id="summary-today">₹ 740</span></span>
+                        <a href="daily-budget.html" class="panel-link">Daily view</a>
+                    </div>
+                </div>
+
+                <div class="ledger-toolbar">
+                    <input type="text" id="dash-tx-search" class="ledger-search" placeholder="Search merchant or note">
+                    <select id="dash-filter-cat" class="ctrl-select" aria-label="Filter by category">
+                        <option value="all">All Categories</option>
+                    </select>
+                    <select id="dash-filter-type" class="ctrl-select" aria-label="Filter by type">
+                        <option value="all">All Types</option>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                        <option value="investment">Investment</option>
+                        <option value="transfer">Transfer</option>
+                    </select>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Note / Merchant</th>
+                                <th>Account</th>
+                                <th style="text-align:right;">Amount</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-ledger-list"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-bar">
+                    <span id="ledger-page-info">Showing 0–0 of 0</span>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-ctrl" id="btn-prev-page" style="height:28px;">Prev</button>
+                        <button type="button" class="btn-ctrl" id="btn-next-page" style="height:28px;">Next</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <!-- Category Budget Limits -->
+                <div class="panel" style="margin-bottom: 0;">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Category budget limits</h2>
+                        <a href="budget.html" class="panel-link">Full view</a>
+                    </div>
+                    <div id="dash-budget-list"></div>
+                </div>
+
+                <!-- Modules -->
+                <div class="panel" style="margin-bottom: 0;">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Modules</h2>
+                    </div>
+                    <div class="module-list">
+                        <a href="add-expense.html" class="module-row">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                            <div>
+                                <h3>Add expense</h3>
+                                <p>Manual entry, receipt OCR, CSV import, and UPI SMS parser</p>
+                            </div>
+                        </a>
+                        <a href="daily-budget.html" class="module-row">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+                            <div>
+                                <h3>Daily budget</h3>
+                                <p>Daily allowance and live UPI or card entries</p>
+                            </div>
+                        </a>
+                        <a href="budget.html" class="module-row">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                            <div>
+                                <h3>Money budgeting</h3>
+                                <p>Monthly spending caps across 8 categories</p>
+                            </div>
+                        </a>
+                        <a href="analytics.html" class="module-row">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                            <div>
+                                <h3>Visual graphs & AI</h3>
+                                <p>Outflow trajectories, category share, and pacing</p>
+                            </div>
+                        </a>
+                        <a href="process.html" class="module-row">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                            <div>
+                                <h3>Budget process</h3>
+                                <p>Four-stage allocation workflow and 50/30/20 split</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SHARED ADD EXPENSE MODAL -->
+    <div class="modal-backdrop" id="expense-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">Record transaction</h2>
+                <button class="btn-close-modal" id="btn-close-modal" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="type-selector" style="grid-template-columns: repeat(4, 1fr);">
+                <button type="button" class="type-tab active" data-type="expense">Expense</button>
+                <button type="button" class="type-tab" data-type="income">Income</button>
+                <button type="button" class="type-tab" data-type="transfer">Transfer</button>
+                <button type="button" class="type-tab" data-type="investment">Invest</button>
+            </div>
+
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label for="tx-amount">Amount (₹)</label>
+                    <input type="number" id="tx-amount" class="form-control" placeholder="450" required min="1" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tx-title">Description / Merchant</label>
+                    <input type="text" id="tx-title" class="form-control" placeholder="Organic groceries" required>
+                </div>
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="Food / grocery">Food / grocery</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Health & wellness">Health & wellness</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Education">Education</option>
+                        <option value="Personal care">Personal care</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-payment">Account</label>
+                        <select id="tx-payment" class="form-control">
+                            <option value="UPI / QR">Bank / UPI</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tx-notes">Note (optional)</label>
+                    <input type="text" id="tx-notes" class="form-control" placeholder="Merchant or note">
+                </div>
+                <button type="submit" class="btn-submit-expense">Save transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- INLINE EDIT TRANSACTION MODAL -->
+    <div class="modal-backdrop" id="edit-tx-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+            <div class="modal-header">
+                <h2 id="edit-modal-title">Edit transaction</h2>
+                <button class="btn-close-modal" id="btn-close-edit-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="edit-tx-form">
+                <input type="hidden" id="edit-tx-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-tx-amount">Amount (₹)</label>
+                        <input type="number" id="edit-tx-amount" class="form-control" required min="1" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-tx-type">Type</label>
+                        <select id="edit-tx-type" class="form-control">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                            <option value="transfer">Transfer</option>
+                            <option value="investment">Investment</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-tx-title">Merchant / Note</label>
+                    <input type="text" id="edit-tx-title" class="form-control" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-tx-category">Category</label>
+                        <select id="edit-tx-category" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-tx-date">Date</label>
+                        <input type="date" id="edit-tx-date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-tx-payment">Account</label>
+                    <select id="edit-tx-payment" class="form-control">
+                        <option value="UPI / QR">Bank / UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Debit Card">Debit Card</option>
+                        <option value="Net Banking">Net Banking</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-submit-expense">Update transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MANAGE WALLETS MODAL -->
+    <div class="modal-backdrop" id="wallets-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="wallets-modal-title">
+            <div class="modal-header">
+                <h2 id="wallets-modal-title">Manage wallets</h2>
+                <button class="btn-close-modal" id="btn-close-wallets-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <div id="wallets-list" style="margin-bottom:16px;"></div>
+            <form id="add-wallet-form" style="border-top:1px solid var(--line); padding-top:14px;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="wallet-name">Wallet / Account name</label>
+                        <input type="text" id="wallet-name" class="form-control" placeholder="HDFC Savings" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="wallet-balance">Opening balance (₹)</label>
+                        <input type="number" id="wallet-balance" class="form-control" placeholder="25000" required min="0" step="any">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-expense">Add wallet</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        (function () {
+            const PAGE_SIZE = 15;
+            let currentPage = 1;
+            let dashDonutChart = null;
+            let dashBarChart = null;
+
+            const dateRangeEl = document.getElementById('global-date-range');
+            const customRangeWrap = document.getElementById('custom-range-wrap');
+            const customStartEl = document.getElementById('custom-start-date');
+            const customEndEl = document.getElementById('custom-end-date');
+            const accountFilterEl = document.getElementById('global-account-filter');
+            const searchEl = document.getElementById('dash-tx-search');
+            const filterCatEl = document.getElementById('dash-filter-cat');
+            const filterTypeEl = document.getElementById('dash-filter-type');
+            const slicePill = document.getElementById('btn-clear-slice-filter');
+            const slicePillLabel = document.getElementById('slice-filter-label');
+
+            // Populate category selects
+            const catOptions = CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+            filterCatEl.insertAdjacentHTML('beforeend', catOptions);
+            document.getElementById('edit-tx-category').innerHTML = catOptions;
+
+            function matchesAccount(txPayment, selectedAccount) {
+                if (selectedAccount === 'all') return true;
+                const p = (txPayment || '').toLowerCase();
+                if (selectedAccount === 'UPI / QR') return p.includes('upi') || p.includes('bank') || p.includes('debit');
+                return p === selectedAccount.toLowerCase();
+            }
+
+            function getPeriodBounds() {
+                const now = new Date();
+                const mode = dateRangeEl.value;
+                const fmt = (d) => d.toISOString().split('T')[0];
+
+                if (mode === 'last_month') {
+                    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                    const end = new Date(now.getFullYear(), now.getMonth(), 0);
+                    return { start: fmt(start), end: fmt(end) };
+                }
+                if (mode === 'last_7_days') {
+                    const start = new Date(now.getTime() - 6 * 86400000);
+                    return { start: fmt(start), end: fmt(now) };
+                }
+                if (mode === 'custom') {
+                    return {
+                        start: customStartEl.value || '2000-01-01',
+                        end: customEndEl.value || '2099-12-31'
+                    };
+                }
+                // this_month
+                const start = new Date(now.getFullYear(), now.getMonth(), 1);
+                const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                return { start: fmt(start), end: fmt(end) };
+            }
+
+            function getGlobalScopedTransactions() {
+                const { start, end } = getPeriodBounds();
+                const acct = accountFilterEl.value;
+                return getTransactions().filter(tx => {
+                    const d = tx.date || '';
+                    if (d < start || d > end) return false;
+                    return matchesAccount(tx.payment, acct);
+                });
+            }
+
+            function refreshAccountDropdowns() {
+                const wallets = getWallets();
+                const currentGlobal = accountFilterEl.value;
+                accountFilterEl.innerHTML = `<option value="all">All Accounts</option>` +
+                    wallets.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+                if ([...accountFilterEl.options].some(o => o.value === currentGlobal)) {
+                    accountFilterEl.value = currentGlobal;
+                }
+            }
+
+            function renderCharts(scopedTx, categorySpentMap) {
+                // 1. Donut: Spending by Category (click slice -> filter ledger)
+                const labels = CATEGORIES.map(c => c.name);
+                const data = CATEGORIES.map(c => categorySpentMap[c.id] || 0);
+                const colors = CATEGORIES.map(c => c.color);
+
+                if (dashDonutChart) dashDonutChart.destroy();
+                dashDonutChart = new Chart(document.getElementById('dashDonutChart').getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data,
+                            backgroundColor: colors,
+                            borderColor: '#19191b',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        onClick: (_, elements) => {
+                            if (elements && elements.length > 0) {
+                                const idx = elements[0].index;
+                                const catId = CATEGORIES[idx].id;
+                                filterCatEl.value = filterCatEl.value === catId ? 'all' : catId;
+                                currentPage = 1;
+                                updateSummaryPage();
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { color: '#a1a1a6', boxWidth: 10, padding: 8, font: { family: 'Inter, sans-serif', size: 11 } }
+                            }
+                        }
+                    }
+                });
+
+                // 2. Bar: Daily Spending Trend
+                const dayTotals = {};
+                scopedTx.forEach(tx => {
+                    if (tx.type === 'expense') {
+                        dayTotals[tx.date] = (dayTotals[tx.date] || 0) + (parseFloat(tx.amount) || 0);
+                    }
+                });
+                const sortedDays = Object.keys(dayTotals).sort();
+                const dayLabels = sortedDays.length ? sortedDays.map(d => d.slice(5)) : [new Date().toISOString().split('T')[0].slice(5)];
+                const dayVals = sortedDays.length ? sortedDays.map(d => dayTotals[d]) : [0];
+
+                if (dashBarChart) dashBarChart.destroy();
+                dashBarChart = new Chart(document.getElementById('dashBarChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: dayLabels,
+                        datasets: [{
+                            label: 'Daily Expense (₹)',
+                            data: dayVals,
+                            backgroundColor: '#4cc38a',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: 'rgba(237, 237, 237, 0.06)' },
+                                ticks: { color: '#85858b', font: { family: 'JetBrains Mono, monospace', size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { color: '#85858b', font: { family: 'JetBrains Mono, monospace', size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function renderBudgetLimits(categorySpentMap) {
+                const budgets = getBudgets();
+                const container = document.getElementById('dash-budget-list');
+                container.innerHTML = CATEGORIES.map(cat => {
+                    const spent = categorySpentMap[cat.id] || 0;
+                    const limit = budgets[cat.id] || cat.budget;
+                    const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+                    const widthPct = Math.min(100, pct);
+                    let barColor = '#4cc38a';
+                    if (pct >= 100) barColor = '#e5484d';
+                    else if (pct >= 75) barColor = '#d99b26';
+
+                    return `
+                        <div class="budget-limit-row">
+                            <div class="budget-limit-top">
+                                <span class="budget-limit-name">
+                                    <span class="status-dot" style="background:${cat.color};"></span>
+                                    <span>${escapeHtml(cat.name)}</span>
+                                </span>
+                                <span class="budget-limit-nums">
+                                    <span>₹${spent.toLocaleString('en-IN')} / ₹${limit.toLocaleString('en-IN')} (${pct}%)</span>
+                                    <button type="button" class="btn-limit-edit" data-limit-cat="${escapeHtml(cat.id)}" data-limit-val="${limit}">Edit</button>
+                                </span>
+                            </div>
+                            <div class="limit-track">
+                                <div class="limit-fill" style="width:${widthPct}%; background:${barColor};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.btn-limit-edit').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const catId = btn.dataset.limitCat;
+                        const next = prompt(`Set monthly limit (₹) for ${catId}:`, btn.dataset.limitVal);
+                        if (next !== null && setCategoryBudget(catId, next)) {
+                            updateSummaryPage();
+                        }
+                    });
+                });
+            }
+
+            function updateSummaryPage() {
+                const allMetrics = computeMetrics();
+                const scopedTx = getGlobalScopedTransactions();
+
+                let scopedIncome = 0;
+                let scopedExpense = 0;
+                let scopedInvest = 0;
+                const scopedCatSpent = {};
+                CATEGORIES.forEach(c => { scopedCatSpent[c.id] = 0; });
+
+                scopedTx.forEach(t => {
+                    const amt = parseFloat(t.amount) || 0;
+                    if (t.type === 'income') scopedIncome += amt;
+                    else if (t.type === 'expense') {
+                        scopedExpense += amt;
+                        if (scopedCatSpent[t.category] !== undefined) scopedCatSpent[t.category] += amt;
+                        else scopedCatSpent['Others'] = (scopedCatSpent['Others'] || 0) + amt;
+                    } else if (t.type === 'investment') {
+                        scopedInvest += amt;
+                        scopedExpense += amt;
+                        scopedCatSpent['Investment'] = (scopedCatSpent['Investment'] || 0) + amt;
+                    }
+                    // 'transfer' is excluded from Monthly Expenses
+                });
+
+                const netFlow = scopedIncome - scopedExpense;
+                const savRate = scopedIncome > 0 ? (((scopedIncome - scopedExpense + scopedInvest) / scopedIncome) * 100).toFixed(1) : '0.0';
+                const totalCap = Object.values(getBudgets()).reduce((a, b) => a + b, 0) || 85000;
+
+                document.getElementById('kpi-balance').textContent = `₹ ${allMetrics.netBalance.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-income').textContent = `₹ ${scopedIncome.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-expense').textContent = `₹ ${scopedExpense.toLocaleString('en-IN')}`;
+                document.getElementById('kpi-savings').textContent = `${savRate}%`;
+                document.getElementById('kpi-budget-percent').textContent = `${Math.min(100, Math.round((scopedExpense / totalCap) * 100))}%`;
+                document.getElementById('summary-today').textContent = `₹ ${allMetrics.todayExpense.toLocaleString('en-IN')}`;
+
+                const netBadge = document.getElementById('kpi-net-cashflow');
+                netBadge.textContent = `${netFlow >= 0 ? '+' : '-'}₹ ${Math.abs(netFlow).toLocaleString('en-IN')}`;
+                netBadge.className = `badge ${netFlow >= 0 ? 'badge-green' : 'badge-rose'}`;
+
+                // Donut slice filter pill visibility
+                if (filterCatEl.value !== 'all') {
+                    slicePillLabel.textContent = filterCatEl.value;
+                    slicePill.classList.add('visible');
+                } else {
+                    slicePill.classList.remove('visible');
+                }
+
+                // Filter table rows
+                const q = searchEl.value.trim().toLowerCase();
+                const catFilter = filterCatEl.value;
+                const typeFilter = filterTypeEl.value;
+
+                const filtered = scopedTx.filter(tx => {
+                    if (catFilter !== 'all' && tx.category !== catFilter) return false;
+                    if (typeFilter !== 'all' && tx.type !== typeFilter) return false;
+                    if (q) {
+                        const hay = `${tx.title || ''} ${tx.notes || ''} ${tx.category || ''}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+                if (currentPage > totalPages) currentPage = totalPages;
+                const startIdx = (currentPage - 1) * PAGE_SIZE;
+                const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+                const ledgerEl = document.getElementById('recent-ledger-list');
+                if (!pageRows.length) {
+                    ledgerEl.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:24px;">No matching transactions in selected period</td></tr>`;
+                } else {
+                    ledgerEl.innerHTML = pageRows.map(tx => {
+                        const cat = CATEGORIES.find(c => c.id === tx.category) || { color: '#6c6c72' };
+                        const isInc = tx.type === 'income';
+                        const isTrf = tx.type === 'transfer';
+                        const sign = isInc ? '+' : (isTrf ? '' : '-');
+                        const amtClass = isInc ? 'income' : (isTrf ? 'transfer' : '');
+                        const noteTxt = tx.notes ? `${tx.title} (${tx.notes})` : tx.title;
+                        return `
+                            <tr>
+                                <td>${escapeHtml(tx.date)}</td>
+                                <td>
+                                    <span style="display:inline-flex; align-items:center; gap:6px;">
+                                        <span class="status-dot" style="background:${cat.color};"></span>
+                                        <span>${escapeHtml(tx.category)}</span>
+                                    </span>
+                                </td>
+                                <td>${escapeHtml(noteTxt)}</td>
+                                <td>${escapeHtml(tx.payment || 'UPI / QR')}</td>
+                                <td class="tx-amt-cell ${amtClass}">${sign}₹ ${Number(tx.amount).toLocaleString('en-IN')}</td>
+                                <td style="text-align:right; white-space:nowrap;">
+                                    <button type="button" class="row-action-btn" data-edit-id="${escapeHtml(tx.id)}">Edit</button>
+                                    <button type="button" class="row-action-btn del" data-del-id="${escapeHtml(tx.id)}">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                const showFrom = filtered.length ? startIdx + 1 : 0;
+                const showTo = startIdx + pageRows.length;
+                document.getElementById('ledger-page-info').textContent = `Showing ${showFrom}–${showTo} of ${filtered.length} (Page ${currentPage}/${totalPages})`;
+                document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+                document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+
+                ledgerEl.querySelectorAll('[data-del-id]').forEach(btn => {
+                    btn.addEventListener('click', () => deleteTx(btn.dataset.delId, updateSummaryPage));
+                });
+                ledgerEl.querySelectorAll('[data-edit-id]').forEach(btn => {
+                    btn.addEventListener('click', () => openEditTxModal(btn.dataset.editId));
+                });
+
+                renderCharts(scopedTx, scopedCatSpent);
+                renderBudgetLimits(scopedCatSpent);
+            }
+
+            // Export currently filtered transactions to CSV
+            document.getElementById('btn-export-csv').addEventListener('click', () => {
+                const scopedTx = getGlobalScopedTransactions();
+                const header = ['Date', 'Title', 'Category', 'Type', 'Account', 'Amount', 'Notes'];
+                const rows = scopedTx.map(t => [
+                    t.date,
+                    `"${String(t.title || '').replace(/"/g, '""')}"`,
+                    `"${String(t.category || '').replace(/"/g, '""')}"`,
+                    t.type,
+                    `"${String(t.payment || '').replace(/"/g, '""')}"`,
+                    t.amount,
+                    `"${String(t.notes || '').replace(/"/g, '""')}"`
+                ].join(','));
+                const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `spendwise-transactions-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // Edit transaction modal
+            const editModal = document.getElementById('edit-tx-modal');
+            function openEditTxModal(id) {
+                const tx = getTransactions().find(t => t.id === id);
+                if (!tx) return;
+                document.getElementById('edit-tx-id').value = tx.id;
+                document.getElementById('edit-tx-amount').value = tx.amount;
+                document.getElementById('edit-tx-type').value = tx.type || 'expense';
+                document.getElementById('edit-tx-title').value = tx.title || '';
+                document.getElementById('edit-tx-category').value = tx.category || 'Others';
+                document.getElementById('edit-tx-date').value = tx.date || '';
+                document.getElementById('edit-tx-payment').value = tx.payment || 'UPI / QR';
+                editModal.classList.add('active');
+            }
+            document.getElementById('btn-close-edit-modal').addEventListener('click', () => editModal.classList.remove('active'));
+            editModal.addEventListener('click', (e) => { if (e.target === editModal) editModal.classList.remove('active'); });
+            document.getElementById('edit-tx-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('edit-tx-id').value;
+                const list = getTransactions();
+                const idx = list.findIndex(t => t.id === id);
+                if (idx >= 0) {
+                    list[idx] = {
+                        ...list[idx],
+                        amount: parseFloat(document.getElementById('edit-tx-amount').value),
+                        type: document.getElementById('edit-tx-type').value,
+                        title: document.getElementById('edit-tx-title').value.trim(),
+                        category: document.getElementById('edit-tx-category').value,
+                        date: document.getElementById('edit-tx-date').value,
+                        payment: document.getElementById('edit-tx-payment').value
+                    };
+                    saveTransactions(list);
+                }
+                editModal.classList.remove('active');
+                updateSummaryPage();
+            });
+
+            // Manage Wallets modal
+            const walletsModal = document.getElementById('wallets-modal');
+            function renderWalletsList() {
+                const wallets = getWallets();
+                document.getElementById('wallets-list').innerHTML = wallets.map((w, idx) => `
+                    <div class="wallet-row">
+                        <div>
+                            <div style="font-size:13px; font-weight:500; color:var(--ink);">${escapeHtml(w.name)}</div>
+                            <div style="font-size:11px; color:var(--muted);">Opening balance</div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-family:var(--font-mono); font-size:13px; color:var(--mint);">₹ ${Number(w.balance).toLocaleString('en-IN')}</span>
+                            ${wallets.length > 1 ? `<button type="button" class="row-action-btn del" data-del-wallet="${idx}">Remove</button>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+                document.querySelectorAll('[data-del-wallet]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const list = getWallets();
+                        list.splice(Number(btn.dataset.delWallet), 1);
+                        saveWallets(list);
+                        renderWalletsList();
+                        refreshAccountDropdowns();
+                        updateSummaryPage();
+                    });
+                });
+            }
+            document.getElementById('btn-manage-wallets').addEventListener('click', () => {
+                renderWalletsList();
+                walletsModal.classList.add('active');
+            });
+            document.getElementById('btn-close-wallets-modal').addEventListener('click', () => walletsModal.classList.remove('active'));
+            walletsModal.addEventListener('click', (e) => { if (e.target === walletsModal) walletsModal.classList.remove('active'); });
+            document.getElementById('add-wallet-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('wallet-name').value.trim();
+                const balance = parseFloat(document.getElementById('wallet-balance').value) || 0;
+                if (!name) return;
+                const list = getWallets();
+                list.push({ id: name, name, balance });
+                saveWallets(list);
+                document.getElementById('add-wallet-form').reset();
+                renderWalletsList();
+                refreshAccountDropdowns();
+                updateSummaryPage();
+            });
+
+            // Filter & Pagination listeners
+            dateRangeEl.addEventListener('change', () => {
+                customRangeWrap.classList.toggle('open', dateRangeEl.value === 'custom');
+                currentPage = 1;
+                updateSummaryPage();
+            });
+            [customStartEl, customEndEl, accountFilterEl, filterCatEl, filterTypeEl].forEach(el => {
+                el.addEventListener('change', () => { currentPage = 1; updateSummaryPage(); });
+            });
+            searchEl.addEventListener('input', () => { currentPage = 1; updateSummaryPage(); });
+            slicePill.addEventListener('click', () => { filterCatEl.value = 'all'; currentPage = 1; updateSummaryPage(); });
+            document.getElementById('btn-prev-page').addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateSummaryPage(); } });
+            document.getElementById('btn-next-page').addEventListener('click', () => { currentPage++; updateSummaryPage(); });
+
+            refreshAccountDropdowns();
+            initAddExpenseModal(updateSummaryPage);
+            updateSummaryPage();
+        })();
+    </script>
+</body>
+
+</html>
