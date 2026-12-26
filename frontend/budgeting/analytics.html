@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise - Expense Analyzer & Visual Analytics Suite">
+    <title>Expense Analyzer & Visual Graphs | Spendwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .charts-row-1 {
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .charts-row-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 960px) {
+            .charts-row-1 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-frame {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* ANALYZER METRIC STRIP */
+        .analyzer-banner {
+            background: var(--bg-card);
+            color: var(--ink);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--line);
+        }
+
+        .analyzer-banner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .analyzer-banner-header h3 {
+            font-family: var(--font-sans);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .metrics-quad {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-cell {
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .metric-cell p {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .metric-cell strong {
+            font-family: var(--font-sans);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .ai-recommendation-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+        }
+
+        .ai-text h4 {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .ai-text p {
+            font-size: 13px;
+            color: var(--ink-secondary);
+            line-height: 1.55;
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div>
+                <div class="brand-title">spendwise</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link active"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link"><span>Budget Process</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add Expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                    <span style="font-size:0.75rem;">Signed in as</span>
+                    <strong class="user-name-display">Alex Explorer</strong>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign Out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <!-- Top Bar -->
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Expense analyzer & graphs</h1>
+                <p>Outflow trajectories, category share, and budget pacing</p>
+            </div>
+            <div class="page-top-actions">
+                <button class="quick-add-btn trigger-add-modal">
+                    <span>Add expense</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Analyzer Banner -->
+        <section class="analyzer-banner">
+            <div class="analyzer-banner-header">
+                <h3><span>Expense analyzer</span></h3>
+                <span style="font-size:12px; color:var(--muted);">Calculated from ledger</span>
+            </div>
+            <div class="metrics-quad">
+                <div class="metric-cell">
+                    <p>Average daily burn</p>
+                    <strong id="avg-burn">₹ 1,280</strong>
+                </div>
+                <div class="metric-cell">
+                    <p>Top category</p>
+                    <strong id="top-cat" style="font-size:16px;">Food / grocery</strong>
+                </div>
+                <div class="metric-cell">
+                    <p>Peak outflow day</p>
+                    <strong style="color:var(--warning);">Saturday</strong>
+                </div>
+                <div class="metric-cell">
+                    <p>Velocity status</p>
+                    <strong style="color:var(--mint);">Within pace</strong>
+                </div>
+            </div>
+            <div class="ai-recommendation-box">
+                <div class="ai-text">
+                    <h4>Spending note</h4>
+                    <p>Discretionary spending in Shopping decreased by 14% this week. Keeping this pace leaves an estimated surplus of ₹ 9,200 by month end for Investment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Graphs Row 1 -->
+        <div class="charts-row-1">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><span>Daily Outflow Trajectory Curve</span></h2>
+                    <span style="font-size:0.78rem; color:var(--muted);">Rolling 7-day Area Graph</span>
+                </div>
+                <div class="chart-frame">
+                    <canvas id="outflowTrendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><span>Categorical Outflow Proportion</span></h2>
+                    <span style="font-size:0.78rem; color:var(--muted);">Distribution Ratio</span>
+                </div>
+                <div class="chart-frame">
+                    <canvas id="categoryDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visual Graphs Row 2: Budget vs Realized Bar Chart -->
+        <div class="charts-row-2">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2 class="panel-title"><span>Budget Allocation vs Realized Spend per Category</span></h2>
+                    <span style="font-size:0.78rem; color:var(--muted);">Side-by-side comparison</span>
+                </div>
+                <div class="chart-frame">
+                    <canvas id="budgetCompareBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SHARED ADD EXPENSE MODAL -->
+    <div class="modal-backdrop" id="expense-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">Record Transaction</h2>
+                <button class="btn-close-modal" id="btn-close-modal" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="type-selector">
+                <button type="button" class="type-tab active" data-type="expense">Expense</button>
+                <button type="button" class="type-tab" data-type="income">Income</button>
+                <button type="button" class="type-tab" data-type="investment">Investment</button>
+            </div>
+
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label for="tx-amount">Amount (₹)</label>
+                    <input type="number" id="tx-amount" class="form-control" placeholder="e.g. 450" required min="1" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tx-title">Description / Title</label>
+                    <input type="text" id="tx-title" class="form-control" placeholder="e.g. Organic Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="Food / grocery">Food / grocery</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Health & wellness">Health & wellness</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Education">Education</option>
+                        <option value="Personal care">Personal care</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-payment">Payment Method</label>
+                        <select id="tx-payment" class="form-control">
+                            <option value="UPI / QR">UPI (GPay / PhonePe)</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-expense">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        let lineChart = null;
+        let donutChart = null;
+        let barChart = null;
+
+        function renderAnalyticsPage() {
+            const m = computeMetrics();
+
+            // 1. Update Analyzer Strip
+            const dayOfMonth = Math.max(1, new Date().getDate());
+            const avgBurn = Math.round(m.totalExpense / dayOfMonth);
+            document.getElementById('avg-burn').textContent = `₹ ${avgBurn.toLocaleString('en-IN')}`;
+
+            let topCat = 'Food / grocery';
+            let topAmt = -1;
+            for (const [c, spent] of Object.entries(m.categorySpentMap)) {
+                if (spent > topAmt) {
+                    topAmt = spent;
+                    topCat = c;
+                }
+            }
+            document.getElementById('top-cat').textContent = topCat;
+
+            // 2. Line Chart: Outflow Trajectory
+            const ctxLine = document.getElementById('outflowTrendChart').getContext('2d');
+            const trendData = [850, 1420, 620, 1980, 2450, 3100, m.todayExpense || 740];
+            if (lineChart) lineChart.destroy();
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+                    datasets: [{
+                        label: 'Daily Outflow (₹)',
+                        data: trendData,
+                        borderColor: '#4cc38a',
+                        backgroundColor: 'rgba(76, 195, 138, 0.10)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.32,
+                        pointBackgroundColor: '#4cc38a',
+                        pointBorderColor: '#19191b',
+                        pointBorderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(237, 237, 237, 0.06)' },
+                            ticks: { color: '#85858b', font: { family: 'JetBrains Mono, monospace', size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#85858b', font: { family: 'JetBrains Mono, monospace', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 3. Donut Chart: Categorical Proportions
+            const ctxDonut = document.getElementById('categoryDonutChart').getContext('2d');
+            const catLabels = CATEGORIES.map(c => c.name);
+            const catSpentData = CATEGORIES.map(c => m.categorySpentMap[c.id] || 0);
+            const catColors = CATEGORIES.map(c => c.color);
+
+            if (donutChart) donutChart.destroy();
+            donutChart = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        data: catSpentData,
+                        backgroundColor: catColors,
+                        borderColor: '#19191b',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#a1a1a6', boxWidth: 10, padding: 10, font: { family: 'Inter, sans-serif', size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 4. Bar Chart: Budget vs Actual
+            const ctxBar = document.getElementById('budgetCompareBarChart').getContext('2d');
+            const budgetCaps = CATEGORIES.map(c => c.budget);
+
+            if (barChart) barChart.destroy();
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: catLabels,
+                    datasets: [
+                        {
+                            label: 'Budget allocated (₹)',
+                            data: budgetCaps,
+                            backgroundColor: 'rgba(237, 237, 237, 0.14)',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Realized spend (₹)',
+                            data: catSpentData,
+                            backgroundColor: '#4cc38a',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#a1a1a6', boxWidth: 10, font: { family: 'Inter, sans-serif', size: 11 } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(237, 237, 237, 0.06)' },
+                            ticks: { color: '#85858b', font: { family: 'JetBrains Mono, monospace', size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#85858b', font: { family: 'Inter, sans-serif', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        initAddExpenseModal(renderAnalyticsPage);
+        renderAnalyticsPage();
+    </script>
+</body>
+
+</html>

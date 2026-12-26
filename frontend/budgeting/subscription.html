@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise Pro - Unlimited access to AI expense management, forecasting and budgeting tools">
+    <title>Pro Access & Subscriptions | Spendwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .pricing-hero {
+            text-align: center;
+            padding: 3rem 1rem 2rem;
+            position: relative;
+        }
+
+        .pricing-kicker {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--accent);
+            margin-bottom: 12px;
+            background: var(--accent-soft);
+            padding: 4px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--accent-border);
+        }
+
+        .pricing-title {
+            font-family: var(--font-sans);
+            font-size: clamp(28px, 4vw, 40px);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 12px;
+            line-height: 1.15;
+        }
+
+        .pricing-subtitle {
+            font-size: 15px;
+            color: var(--ink-secondary);
+            max-width: 560px;
+            margin: 0 auto 32px;
+            line-height: 1.6;
+        }
+
+        /* BILLING CYCLE SELECTOR */
+        .billing-toggle-container {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            margin-bottom: 40px;
+        }
+
+        .billing-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .billing-tab-btn:hover {
+            color: var(--ink);
+        }
+
+        .billing-tab-btn.active {
+            background: var(--bg-elevated);
+            color: var(--ink);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .badge-discount {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid var(--accent-border);
+            font-size: 11px;
+            font-weight: 500;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        /* PRICING CARDS GRID */
+        .pricing-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            max-width: 920px;
+            margin: 0 auto 48px;
+        }
+
+        .price-card-vibrant {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-border);
+            border-radius: var(--radius-xl);
+            padding: 32px 28px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: border-color 160ms var(--ease-out);
+        }
+
+        .arc-glow-orb {
+            display: none;
+        }
+
+        .price-card-vibrant:hover {
+            border-color: var(--accent);
+        }
+
+        .price-card-dark {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            padding: 32px 28px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            transition: border-color 160ms var(--ease-out);
+        }
+
+        .price-card-dark:hover {
+            border-color: var(--line-active);
+        }
+
+        .plan-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .plan-name {
+            font-family: var(--font-sans);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .plan-desc {
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 40px;
+        }
+
+        .price-display {
+            text-align: center;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .strike-price {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--muted);
+            text-decoration: line-through;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .current-price {
+            font-family: var(--font-sans);
+            font-size: 36px;
+            font-weight: 500;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--ink-secondary);
+            line-height: 1.5;
+        }
+
+        .price-card-vibrant .feature-item {
+            color: var(--ink-secondary);
+        }
+
+        .feature-check {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* Action Buttons on Cards */
+        .btn-card-action-vibrant {
+            width: 100%;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ink);
+            color: var(--bg-base);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 150ms var(--ease-out);
+        }
+
+        .btn-card-action-vibrant:hover {
+            background: #ffffff;
+        }
+
+        .btn-card-action-dark {
+            width: 100%;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .btn-card-action-dark:hover {
+            background: #2b2b2e;
+            border-color: var(--line-active);
+        }
+
+        /* COMPARISON TABLE & FAQ */
+        .faq-section {
+            max-width: 920px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 16px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--ink);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .faq-question:hover {
+            color: var(--accent);
+        }
+
+        .faq-answer {
+            padding: 0 20px 16px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.6;
+            display: none;
+        }
+
+        .faq-item.open .faq-answer {
+            display: block;
+        }
+
+        .faq-item.open .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-icon {
+            transition: transform 150ms var(--ease-out);
+            color: var(--muted);
+        }
+
+        /* MODAL SUCCESS NOTIFICATION */
+        .checkout-summary-box {
+            background: var(--bg-base);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .checkout-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--ink-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .checkout-row.total {
+            border-top: 1px solid var(--line);
+            padding-top: 12px;
+            margin-top: 12px;
+            font-weight: 500;
+            color: var(--ink);
+            font-size: 15px;
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div>
+                <div class="brand-title">spendwise</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link"><span>Budget Process</span></a></li>
+
+            <li class="nav-section-label">Membership</li>
+            <li><a href="subscription.html" class="nav-link active pro-highlight"><span>Pro Access</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add Expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-avatar-wrap">
+                    <div class="user-avatar">AE</div>
+                    <div class="user-meta">
+                        <span>Signed in as</span>
+                        <strong class="user-name-display">Alex Explorer</strong>
+                    </div>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign Out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <!-- TOPBAR -->
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Spendwise Pro Access</h1>
+                <p>Unlock state-of-the-art AI intelligence, unlimited multi-asset budgets, and smart automation.</p>
+            </div>
+            <div class="page-top-actions">
+                <a href="dashboard.html" class="btn-secondary">&larr; Back to Dashboard</a>
+            </div>
+        </header>
+
+        <!-- PRICING HERO -->
+        <section class="pricing-hero">
+            <div class="pricing-kicker">Pro Access</div>
+            <h2 class="pricing-title">Get all Spendwise<br>assets & intelligence for free</h2>
+            <p class="pricing-subtitle">Unlimited access to all smart budgeting tools, automated receipt scanning, and wealth compounding tools with a single membership</p>
+
+            <!-- BILLING CYCLE TOGGLE -->
+            <div class="billing-toggle-container">
+                <button type="button" class="billing-tab-btn" data-cycle="month">Month</button>
+                <button type="button" class="billing-tab-btn active" data-cycle="quarter">
+                    <span>Quarter</span>
+                    <span class="badge-discount">Save 84%</span>
+                </button>
+                <button type="button" class="billing-tab-btn" data-cycle="year">
+                    <span>Year</span>
+                    <span class="badge-discount" style="background:#4ade80; color:#064e3b;">Save 90%</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PRICING CARDS GRID -->
+        <section class="pricing-cards-grid">
+            <!-- CARD 1: INDIVIDUAL (Vibrant Purple Card) -->
+            <div class="price-card-vibrant">
+                <div class="arc-glow-orb"></div>
+                <div>
+                    <div class="plan-header">
+                        <h3 class="plan-name">Individual</h3>
+                        <p class="plan-desc">For freelancers, solo founders and independent wealth planners</p>
+                    </div>
+
+                    <div class="price-display">
+                        <span class="strike-price" id="strike-indiv">$149</span>
+                        <span class="current-price" id="price-indiv">$83</span>
+                    </div>
+
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Unlimited access to all design assets with total price of $14,082 from $99/month</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Good plan for a freelancer and solo designer</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Only one user per account</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Commercial use & full financial export</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>AI Spending velocity & anomaly advisor</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button" class="btn-card-action-vibrant" id="btn-sub-indiv" onclick="openCheckout('Individual Plan', 83)">
+                    Subscribe for $83/quarter
+                </button>
+            </div>
+
+            <!-- CARD 2: COMPANY (Dark Glass Card) -->
+            <div class="price-card-dark">
+                <div class="arc-glow-orb"></div>
+                <div>
+                    <div class="plan-header">
+                        <h3 class="plan-name">Company</h3>
+                        <p class="plan-desc">Best choice for any size team, venture studio or family office</p>
+                    </div>
+
+                    <div class="price-display">
+                        <span class="strike-price" id="strike-comp">$199</span>
+                        <span class="current-price" id="price-comp">$111</span>
+                    </div>
+
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Everything included in the individual plan</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Licensed for teams, startups, agencies and corporates</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Several users per account (up to 15 seats)</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Commercial use & tax-ready ledger audit</span>
+                        </li>
+                        <li class="feature-item">
+                            <span class="feature-check">&#10003;</span>
+                            <span>Custom webhook integrations & automated API</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <button type="button" class="btn-card-action-dark" id="btn-sub-comp" onclick="openCheckout('Company Plan', 111)">
+                    Subscribe for $111/quarter
+                </button>
+            </div>
+        </section>
+
+        <!-- FAQ ACCORDION -->
+        <section class="faq-section panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><span>Frequently Asked Questions</span></h2>
+            </div>
+
+            <div class="faq-item open">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>Can I cancel or switch my plan anytime?</span>
+                    <span class="faq-icon">&#9660;</span>
+                </div>
+                <div class="faq-answer">
+                    Yes, absolutely! You can upgrade, downgrade, or cancel your Pro Access membership anytime with 1-click from your dashboard. There are no lock-in contracts or cancellation penalties.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>What payment methods are supported?</span>
+                    <span class="faq-icon">&#9660;</span>
+                </div>
+                <div class="faq-answer">
+                    We support all major Credit/Debit cards (Visa, Mastercard, AMEX), UPI (Google Pay, PhonePe, Paytm), Net Banking, and Apple Pay with end-to-end 256-bit encryption.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)">
+                    <span>How does the AI Financial Advisor work?</span>
+                    <span class="faq-icon">&#9660;</span>
+                </div>
+                <div class="faq-answer">
+                    The Spendwise AI engine analyzes your historical cash flows, alerts you before you exceed category thresholds, simulates retirement compounding, and suggests high-yield wealth allocations.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- CHECKOUT MODAL -->
+    <div class="modal-backdrop" id="checkout-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="checkout-title">Complete Your Pro Access</h2>
+                <button class="btn-close-modal" onclick="closeCheckout()">&times;</button>
+            </div>
+
+            <div class="checkout-summary-box">
+                <div class="checkout-row">
+                    <span>Selected Plan</span>
+                    <strong id="summary-plan-name" style="color:var(--purple-bright);">Individual Plan</strong>
+                </div>
+                <div class="checkout-row">
+                    <span>Billing Cycle</span>
+                    <strong id="summary-cycle" style="color:#ffffff;">Quarterly</strong>
+                </div>
+                <div class="checkout-row">
+                    <span>Standard Price</span>
+                    <span id="summary-strike" style="text-decoration:line-through; color:var(--muted);">$149</span>
+                </div>
+                <div class="checkout-row" style="color:var(--mint);">
+                    <span>Discount Applied</span>
+                    <strong id="summary-discount">-84% Flash Savings</strong>
+                </div>
+                <div class="checkout-row total">
+                    <span>Total Amount Due</span>
+                    <span id="summary-total-due" style="color:var(--purple-bright); font-size:1.35rem;">$83</span>
+                </div>
+            </div>
+
+            <form id="checkout-form" onsubmit="handleCheckoutSubmit(event)">
+                <div class="form-group">
+                    <label for="promo-code">Promo Code / Voucher</label>
+                    <div style="display:flex; gap:0.5rem;">
+                        <input type="text" id="promo-code" class="form-control" placeholder="e.g. SAVE84" value="SAVE84">
+                        <button type="button" class="btn-secondary" style="white-space:nowrap;" onclick="applyPromo()">Applied</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="card-holder">Cardholder Full Name</label>
+                    <input type="text" id="card-holder" class="form-control" placeholder="Alex Explorer" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="card-number">Card Number / UPI ID</label>
+                    <input type="text" id="card-number" class="form-control" placeholder="•••• •••• •••• 4242 / username@upi" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="card-exp">Expiry</label>
+                        <input type="text" id="card-exp" class="form-control" placeholder="MM/YY" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="card-cvv">CVC / PIN</label>
+                        <input type="password" id="card-cvv" class="form-control" placeholder="•••" maxlength="4" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit-expense" style="margin-top:1rem;">
+                    Confirm & Activate Pro Access &rarr;
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SHARED ADD EXPENSE MODAL -->
+    <div class="modal-backdrop" id="expense-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h2>Record Transaction</h2>
+                <button class="btn-close-modal" id="btn-close-modal">&times;</button>
+            </div>
+            <div class="type-selector">
+                <button type="button" class="type-tab active" data-type="expense">Expense</button>
+                <button type="button" class="type-tab" data-type="income">Income</button>
+                <button type="button" class="type-tab" data-type="investment">Investment</button>
+            </div>
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label for="tx-amount">Amount (₹ / $)</label>
+                    <input type="number" id="tx-amount" class="form-control" placeholder="e.g. 450" required min="1" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tx-title">Description / Title</label>
+                    <input type="text" id="tx-title" class="form-control" placeholder="e.g. Organic Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="Food / grocery">Food / grocery</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Health & wellness">Health & wellness</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Education">Education</option>
+                        <option value="Personal care">Personal care</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-payment">Payment Method</label>
+                        <select id="tx-payment" class="form-control">
+                            <option value="UPI / QR">UPI (GPay / PhonePe)</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-expense">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        // Pricing Plan Data by Cycle
+        const PLAN_DATA = {
+            month: {
+                cycleName: 'Monthly',
+                indiv: { strike: '$49', price: '$29', btn: 'Subscribe for $29/mo' },
+                comp: { strike: '$79', price: '$49', btn: 'Subscribe for $49/mo' }
+            },
+            quarter: {
+                cycleName: 'Quarterly',
+                indiv: { strike: '$149', price: '$83', btn: 'Subscribe for $83/quarter' },
+                comp: { strike: '$199', price: '$111', btn: 'Subscribe for $111/quarter' }
+            },
+            year: {
+                cycleName: 'Yearly',
+                indiv: { strike: '$588', price: '$199', btn: 'Subscribe for $199/year' },
+                comp: { strike: '$796', price: '$299', btn: 'Subscribe for $299/year' }
+            }
+        };
+
+        let currentCycle = 'quarter';
+
+        // Billing Cycle Buttons
+        const cycleBtns = document.querySelectorAll('.billing-tab-btn');
+        cycleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                cycleBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCycle = btn.dataset.cycle;
+                updatePricingUI();
+            });
+        });
+
+        function updatePricingUI() {
+            const data = PLAN_DATA[currentCycle];
+            document.getElementById('strike-indiv').textContent = data.indiv.strike;
+            document.getElementById('price-indiv').textContent = data.indiv.price;
+            document.getElementById('btn-sub-indiv').textContent = data.indiv.btn;
+
+            document.getElementById('strike-comp').textContent = data.comp.strike;
+            document.getElementById('price-comp').textContent = data.comp.price;
+            document.getElementById('btn-sub-comp').textContent = data.comp.btn;
+        }
+
+        // Checkout Modal Logic
+        let activeCheckoutPlan = 'Individual Plan';
+        let activePrice = 83;
+
+        function openCheckout(planName, price) {
+            activeCheckoutPlan = planName;
+            const data = PLAN_DATA[currentCycle];
+            const isIndiv = planName.includes('Individual');
+            
+            document.getElementById('summary-plan-name').textContent = planName;
+            document.getElementById('summary-cycle').textContent = data.cycleName;
+            document.getElementById('summary-strike').textContent = isIndiv ? data.indiv.strike : data.comp.strike;
+            document.getElementById('summary-total-due').textContent = isIndiv ? data.indiv.price : data.comp.price;
+            
+            document.getElementById('checkout-modal').classList.add('active');
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkout-modal').classList.remove('active');
+        }
+
+        function applyPromo() {
+            alert('Promo code SAVE84 applied! Maximum 84% savings active.');
+        }
+
+        function handleCheckoutSubmit(e) {
+            e.preventDefault();
+            localStorage.setItem('spendwise_pro_member', 'true');
+            alert('🎉 Congratulations! You have successfully upgraded to Spendwise PRO! All premium AI features and multi-budgets are unlocked.');
+            closeCheckout();
+            window.location.href = 'dashboard.html';
+        }
+
+        // FAQ Toggle
+        function toggleFaq(el) {
+            el.parentElement.classList.toggle('open');
+        }
+
+        initAddExpenseModal();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise - The 4-Step Smart Financial Freedom Process & Blueprint">
+    <title>Process & Financial Blueprint | Spendwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .process-hero {
+            background: var(--bg-card);
+            color: var(--ink);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--line);
+        }
+
+        .process-hero h2 {
+            font-family: var(--font-sans);
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
+            color: var(--ink);
+        }
+
+        .process-hero p {
+            font-size: 14px;
+            color: var(--ink-secondary);
+            max-width: 620px;
+            line-height: 1.55;
+        }
+
+        /* 4-STEP PIPELINE CARDS */
+        .pipeline-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .pipeline-card {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 44px 1fr auto;
+            align-items: center;
+            gap: 16px;
+            transition: border-color 160ms var(--ease-out);
+        }
+
+        .pipeline-card:hover {
+            border-color: var(--line-active);
+        }
+
+        @media (max-width: 768px) {
+            .pipeline-card {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+
+        .step-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink);
+            display: grid;
+            place-items: center;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .step-body h3 {
+            font-family: var(--font-sans);
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .step-body p {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .step-tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag-pill {
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--bg-elevated);
+            color: var(--ink-secondary);
+            border: 1px solid var(--line);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .step-action-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            height: 36px;
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-weight: 500;
+            font-size: 13px;
+            color: var(--ink);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+            white-space: nowrap;
+        }
+
+        .step-action-btn:hover {
+            background: #2b2b2e;
+            border-color: var(--line-active);
+        }
+
+        /* 50/30/20 CALCULATOR WIDGET */
+        .calculator-widget {
+            background: var(--bg-card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .calc-header h3 {
+            font-family: var(--font-sans);
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .calc-input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calc-input-group input {
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 500;
+            outline: none;
+            width: 140px;
+            background: var(--bg-base);
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .calc-input-group input:focus {
+            border-color: var(--line-active);
+        }
+
+        .calc-results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .calc-box {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            background: var(--bg-base);
+        }
+
+        .calc-box h4 {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .calc-box .calc-amt {
+            font-family: var(--font-sans);
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--ink);
+            font-variant-numeric: tabular-nums;
+            margin: 6px 0 4px;
+        }
+
+        .calc-box.savings .calc-amt {
+            color: var(--mint);
+        }
+
+        .calc-box p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div>
+                <div class="brand-title">spendwise</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link active"><span>Budget Process</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add Expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                    <span style="font-size:0.75rem;">Signed in as</span>
+                    <strong class="user-name-display">Alex Explorer</strong>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign Out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <!-- Top Bar -->
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Budget process</h1>
+                <p>Four-stage cash-flow allocation workflow and 50/30/20 split</p>
+            </div>
+            <div class="page-top-actions">
+                <button class="quick-add-btn trigger-add-modal">
+                    <span>Add expense</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Process Hero -->
+        <section class="process-hero">
+            <h2>Four-stage allocation workflow</h2>
+            <p>Allocate monthly category caps, log daily payments, track burn against targets, and move unspent surplus into investments.</p>
+        </section>
+
+        <!-- 4 Process Cards Stack -->
+        <section class="pipeline-stack">
+            <!-- Step 1 -->
+            <div class="pipeline-card">
+                <div class="step-badge">1</div>
+                <div class="step-body">
+                    <h3><span>Allocate Monthly Caps</span></h3>
+                    <p>Before the month begins, divide your estimated income into distinct envelopes. Fix non-negotiable caps across your core categories: Food & Grocery, Travel, Shopping, and Personal Care.</p>
+                    <div class="step-tags">
+                        <span class="tag-pill">Envelopes</span>
+                        <span class="tag-pill">Fixed vs Discretionary</span>
+                        <span class="tag-pill">Zero-Based Budget</span>
+                    </div>
+                </div>
+                <a href="budget.html" class="step-action-btn">Configure Caps →</a>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="pipeline-card">
+                <div class="step-badge">2</div>
+                <div class="step-body">
+                    <h3><span>Log Daily Micro-Transactions</span></h3>
+                    <p>Frictionless logging ensures zero blind spots. Record your daily UPI transfers, coffee stops, and cards right away. Monitor your real-time daily burn against the ₹ 2,000/day allowance.</p>
+                    <div class="step-tags">
+                        <span class="tag-pill">Daily Allowance</span>
+                        <span class="tag-pill">UPI / Card Tracking</span>
+                        <span class="tag-pill">Zero Leakage</span>
+                    </div>
+                </div>
+                <a href="daily-budget.html" class="step-action-btn">Open Daily Ledger →</a>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="pipeline-card">
+                <div class="step-badge">3</div>
+                <div class="step-body">
+                    <h3><span>Analyze Trajectories & Velocity</span></h3>
+                    <p>Review rolling graphs and category donut proportions every weekend. Spot mid-month leakage before it turns into month-end overdraft, with automated AI advisor hints.</p>
+                    <div class="step-tags">
+                        <span class="tag-pill">Burn Velocity</span>
+                        <span class="tag-pill">Visual Curves</span>
+                        <span class="tag-pill">AI Guidance</span>
+                    </div>
+                </div>
+                <a href="analytics.html" class="step-action-btn">Inspect Visual Graphs →</a>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="pipeline-card">
+                <div class="step-badge">4</div>
+                <div class="step-body">
+                    <h3><span>Automate Wealth Compounding</span></h3>
+                    <p>Consistently harvest unspent budget buffers on the 30th and channel them straight into your Investment SIPs, index funds, and liquid emergency reserves.</p>
+                    <div class="step-tags">
+                        <span class="tag-pill">50% Net Savings</span>
+                        <span class="tag-pill">Index SIPs</span>
+                        <span class="tag-pill">Compounding Surplus</span>
+                    </div>
+                </div>
+                <a href="dashboard.html" class="step-action-btn">View Net Savings →</a>
+            </div>
+        </section>
+
+        <!-- 50/30/20 Interactive Calculator -->
+        <section class="calculator-widget">
+            <div class="calc-header">
+                <div>
+                    <h3>50 / 30 / 20 Allocation Engine</h3>
+                    <p style="font-size:0.84rem; color:var(--muted); margin-top:2px;">Calculate balanced allocation based on your current take-home pay.</p>
+                </div>
+                <div class="calc-input-group">
+                    <label for="monthly-income-input" style="font-size:0.85rem; font-weight:700;">Monthly Inflow (₹):</label>
+                    <input type="number" id="monthly-income-input" value="85000" step="1000">
+                </div>
+            </div>
+            <div class="calc-results-grid">
+                <div class="calc-box needs">
+                    <h4>50% Needs & Essentials</h4>
+                    <div class="calc-amt" id="calc-needs">₹ 42,500</div>
+                    <p>Rent, groceries, utilities, health insurance, and basic transit.</p>
+                </div>
+                <div class="calc-box wants">
+                    <h4>30% Wants & Lifestyle</h4>
+                    <div class="calc-amt" id="calc-wants">₹ 25,500</div>
+                    <p>Dining out, shopping, entertainment, wellness, and personal care.</p>
+                </div>
+                <div class="calc-box savings">
+                    <h4>20% Minimum Savings & SIP</h4>
+                    <div class="calc-amt" id="calc-savings">₹ 17,000</div>
+                    <p>Emergency funds, debt clearance, and automated compounding investments.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SHARED ADD EXPENSE MODAL -->
+    <div class="modal-backdrop" id="expense-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">Record Transaction</h2>
+                <button class="btn-close-modal" id="btn-close-modal" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="type-selector">
+                <button type="button" class="type-tab active" data-type="expense">Expense</button>
+                <button type="button" class="type-tab" data-type="income">Income</button>
+                <button type="button" class="type-tab" data-type="investment">Investment</button>
+            </div>
+
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label for="tx-amount">Amount (₹)</label>
+                    <input type="number" id="tx-amount" class="form-control" placeholder="e.g. 450" required min="1" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tx-title">Description / Title</label>
+                    <input type="text" id="tx-title" class="form-control" placeholder="e.g. Organic Groceries" required>
+                </div>
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="Food / grocery">Food / grocery</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Health & wellness">Health & wellness</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Education">Education</option>
+                        <option value="Personal care">Personal care</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-payment">Payment Method</label>
+                        <select id="tx-payment" class="form-control">
+                            <option value="UPI / QR">UPI (GPay / PhonePe)</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-expense">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        const incomeInput = document.getElementById('monthly-income-input');
+        function updateCalculator() {
+            const inc = parseFloat(incomeInput.value) || 0;
+            document.getElementById('calc-needs').textContent = `₹ ${Math.round(inc * 0.50).toLocaleString('en-IN')}`;
+            document.getElementById('calc-wants').textContent = `₹ ${Math.round(inc * 0.30).toLocaleString('en-IN')}`;
+            document.getElementById('calc-savings').textContent = `₹ ${Math.round(inc * 0.20).toLocaleString('en-IN')}`;
+        }
+
+        incomeInput.addEventListener('input', updateCalculator);
+        initAddExpenseModal();
+        updateCalculator();
+    </script>
+</body>
+
+</html>

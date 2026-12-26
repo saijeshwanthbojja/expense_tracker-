@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spendwise - Daily Budget Management & Real-Time Transaction Ledger">
+    <title>Daily Budget & Transactions | Spendwise</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="shared.css">
+    <style>
+        .daily-gauge-banner {
+            background: var(--bg-card);
+            color: var(--ink);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid var(--line);
+        }
+
+        .gauge-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .gauge-top p {
+            color: var(--ink-secondary);
+            font-size: 13px;
+            font-weight: 400;
+            margin-bottom: 4px;
+        }
+
+        .gauge-top h2 {
+            font-family: var(--font-sans);
+            font-size: 32px;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            color: var(--ink);
+            line-height: 1.1;
+        }
+
+        .gauge-progress-container {
+            margin-bottom: 14px;
+        }
+
+        .gauge-bar {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            border: 1px solid var(--line);
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 6px;
+            transition: width 260ms var(--ease-out);
+        }
+
+        .gauge-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--ink-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gauge-meta-row strong {
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .btn-topbar-limit,
+        .btn-gauge-limit {
+            height: 36px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            padding: 0 14px;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .btn-topbar-limit:hover,
+        .btn-gauge-limit:hover {
+            border-color: var(--line-active);
+            background: #2b2b2e;
+        }
+
+        .btn-inline-edit {
+            background: var(--bg-elevated);
+            border: 1px solid var(--line);
+            color: var(--ink-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            margin-left: 6px;
+            cursor: pointer;
+            transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+        }
+
+        .btn-inline-edit:hover {
+            color: var(--ink);
+            border-color: var(--line-active);
+        }
+
+        /* SEARCH & FILTER BAR */
+        .search-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            max-width: 340px;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            background: var(--bg-card);
+            color: var(--ink);
+            transition: border-color 150ms var(--ease-out);
+        }
+
+        .search-input-wrap input:focus {
+            border-color: var(--line-active);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-surface);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--line);
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            height: 28px;
+            padding: 0 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+        }
+
+        .filter-btn:hover {
+            color: var(--ink);
+        }
+
+        .filter-btn.active {
+            background: var(--bg-elevated);
+            color: var(--ink);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* TRANSACTIONS FEED */
+        .tx-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tx-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 4px;
+            border-bottom: 1px solid var(--line);
+            transition: background-color 150ms var(--ease-out);
+        }
+
+        .tx-item:last-child {
+            border-bottom: none;
+        }
+
+        .tx-item:hover {
+            background: rgba(237, 237, 237, 0.02);
+        }
+
+        .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .tx-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .tx-details h4 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .tx-details p {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cat-tag {
+            font-size: 12px;
+            color: var(--ink-secondary);
+        }
+
+        .tx-amount {
+            font-family: var(--font-mono);
+            font-weight: 500;
+            font-size: 13px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .tx-amount.expense {
+            color: var(--ink);
+        }
+
+        .tx-amount.income {
+            color: var(--mint);
+        }
+
+        .btn-delete-tx {
+            background: transparent;
+            border: 0;
+            color: var(--light-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: color 0.15s;
+            margin-left: 12px;
+        }
+
+        .btn-delete-tx:hover {
+            color: var(--danger);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3.5rem 1rem;
+            color: var(--muted);
+        }
+
+        .empty-state span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+    <meta name="theme-color" content="#141415">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div>
+                <div class="brand-title">spendwise</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-section-label">Core</li>
+            <li><a href="dashboard.html" class="nav-link"><span>Main Summary</span></a></li>
+            <li><a href="add-expense.html" class="nav-link"><span>Add Expense</span></a></li>
+            <li><a href="daily-budget.html" class="nav-link active"><span>Daily Budget</span></a></li>
+            <li><a href="budget.html" class="nav-link"><span>Money Budgeting</span></a></li>
+            <li><a href="change-exchange.html" class="nav-link"><span>Change Exchange</span></a></li>
+
+            <li class="nav-section-label">Insights</li>
+            <li><a href="analytics.html" class="nav-link"><span>Visual Graphs & AI</span></a></li>
+            <li><a href="process.html" class="nav-link"><span>Budget Process</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button type="button" class="quick-add-btn trigger-add-modal">
+                <span>Add Expense</span>
+            </button>
+            <div class="sidebar-user">
+                <div class="user-meta">
+                    <span style="font-size:0.75rem;">Signed in as</span>
+                    <strong class="user-name-display">Alex Explorer</strong>
+                </div>
+                <a href="web.html" class="signout-link" title="Sign out">Sign Out</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="main-viewport">
+        <!-- Top Bar -->
+        <header class="page-topbar">
+            <div class="page-title-group">
+                <h1>Daily budget & transactions</h1>
+                <p>Daily spending allowance and chronological UPI or card ledger</p>
+            </div>
+            <div class="page-top-actions">
+                <button type="button" class="btn-topbar-limit trigger-limit-modal">
+                    Set daily limit
+                </button>
+                <button class="quick-add-btn trigger-add-modal">
+                    <span>Add expense</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Daily Budget Banner Gauge -->
+        <section class="daily-gauge-banner">
+            <div class="gauge-top">
+                <div>
+                    <p>Today's Safe Remaining Allowance</p>
+                    <h2 id="gauge-remaining">₹ 1,260</h2>
+                </div>
+                <button type="button" class="btn-gauge-limit trigger-limit-modal">
+                    Set Daily Limit
+                </button>
+            </div>
+            <div class="gauge-progress-container">
+                <div class="gauge-bar">
+                    <div class="gauge-fill" id="gauge-fill" style="width: 37%;"></div>
+                </div>
+            </div>
+            <div class="gauge-meta-row">
+                <span>Spent Today: <strong id="gauge-spent">₹ 740</strong></span>
+                <span>Daily Limit: <strong id="gauge-daily-limit">₹ 10,000 / day</strong> <button type="button" class="btn-inline-edit trigger-limit-modal">Edit</button></span>
+                <span id="gauge-status-badge">Safe & On Track</span>
+            </div>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <div class="search-filter-bar">
+            <div class="search-input-wrap">
+                <input type="text" id="tx-search" placeholder="Search">
+            </div>
+            <div class="filter-group">
+                <button class="filter-btn active" data-tx-filter="all">All</button>
+                <button class="filter-btn" data-tx-filter="today">Today</button>
+                <button class="filter-btn" data-tx-filter="expense">Expenses</button>
+                <button class="filter-btn" data-tx-filter="income">Income</button>
+            </div>
+        </div>
+
+        <!-- Transactions Ledger Feed -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span>Daily ledger (<span id="ledger-count">0</span>)</span>
+                </h2>
+                <span style="font-size:12px; color:var(--muted);">Chronological record</span>
+            </div>
+            <div class="tx-list" id="transaction-feed">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- SHARED ADD EXPENSE MODAL -->
+    <div class="modal-backdrop" id="expense-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">Record Transaction</h2>
+                <button class="btn-close-modal" id="btn-close-modal" aria-label="Close modal">&times;</button>
+            </div>
+
+            <div class="type-selector">
+                <button type="button" class="type-tab active" data-type="expense">Expense</button>
+                <button type="button" class="type-tab" data-type="income">Income</button>
+                <button type="button" class="type-tab" data-type="investment">Investment</button>
+            </div>
+
+            <form id="add-expense-form">
+                <div class="form-group">
+                    <label for="tx-amount">Amount (₹)</label>
+                    <input type="number" id="tx-amount" class="form-control" placeholder="e.g. 450" required min="1"
+                        step="any">
+                </div>
+                <div class="form-group">
+                    <label for="tx-title">Description / Title</label>
+                    <input type="text" id="tx-title" class="form-control" placeholder="e.g. Morning Coffee or Metro"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="Food / grocery">Food / grocery</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Wellness">Wellness</option>
+                        <option value="Travel">Travel</option>
+                        <option value="Health & wellness">Health & wellness</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Education">Education</option>
+                        <option value="Personal care">Personal care</option>
+                        <option value="Others">Others</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tx-date">Date</label>
+                        <input type="date" id="tx-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tx-payment">Payment Method</label>
+                        <select id="tx-payment" class="form-control">
+                            <option value="UPI / QR">UPI (GPay / PhonePe)</option>
+                            <option value="Credit Card">Credit Card</option>
+                            <option value="Debit Card">Debit Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Net Banking">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit-expense">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SET DAILY LIMIT MODAL -->
+    <div class="modal-backdrop" id="daily-limit-modal">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="limit-modal-title" style="max-width: 440px;">
+            <div class="modal-header">
+                <h2 id="limit-modal-title">Set Daily Budget Limit</h2>
+                <button class="btn-close-modal" id="btn-close-limit-modal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="set-daily-limit-form">
+                <div class="form-group">
+                    <label for="input-daily-limit">Daily Allowance Limit (₹)</label>
+                    <input type="number" id="input-daily-limit" class="form-control" placeholder="e.g. 10000" required min="100" step="50">
+                    <small style="display:block; margin-top:0.45rem; color:var(--muted); font-size:0.78rem; line-height:1.4;">
+                        This limit recalculates your remaining allowance, burn velocity gauge, and real-time status alerts.
+                    </small>
+                </div>
+                <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:1.5rem;">
+                    <button type="button" id="btn-cancel-limit" class="btn-secondary" style="padding:0.7rem 1.25rem;">Cancel</button>
+                    <button type="submit" class="btn-submit-expense" style="margin-top:0; width:auto; padding:0.7rem 1.5rem;">Save Limit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="notifications.js"></script>
+    <script src="shared.js"></script>
+    <script>
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        function renderDailyPage() {
+            const m = computeMetrics();
+
+            // Render Gauge
+            document.getElementById('gauge-remaining').textContent = `₹ ${m.dailyRemaining.toLocaleString('en-IN')}`;
+            document.getElementById('gauge-spent').textContent = `₹ ${m.todayExpense.toLocaleString('en-IN')}`;
+            document.getElementById('gauge-daily-limit').textContent = `₹ ${m.dailyLimit.toLocaleString('en-IN')} / day`;
+
+            const fill = document.getElementById('gauge-fill');
+            fill.style.width = `${m.dailyPct}%`;
+            const statusBadge = document.getElementById('gauge-status-badge');
+
+            if (m.dailyPct > 90) {
+                fill.style.background = 'linear-gradient(90deg, #f87171, #ef4444)';
+                statusBadge.textContent = 'Over-budget Risk';
+                statusBadge.style.color = '#fca5a5';
+            } else if (m.dailyPct > 70) {
+                fill.style.background = 'linear-gradient(90deg, #fbbf24, #f59e0b)';
+                statusBadge.textContent = 'Cautious Spending Pace';
+                statusBadge.style.color = '#fde68a';
+            } else {
+                fill.style.background = 'linear-gradient(90deg, #6ee7b7, #34d399)';
+                statusBadge.textContent = 'Safe & On Track';
+                statusBadge.style.color = '#d1fae5';
+            }
+
+            // Render Ledger
+            const feed = document.getElementById('transaction-feed');
+            feed.innerHTML = '';
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const transactions = getTransactions();
+
+            let filtered = transactions.filter(t => {
+                if (currentFilter === 'today' && t.date !== todayStr) return false;
+                if (currentFilter === 'expense' && t.type !== 'expense') return false;
+                if (currentFilter === 'income' && t.type !== 'income') return false;
+
+                if (searchQuery) {
+                    const q = searchQuery.toLowerCase();
+                    const matchTitle = (t.title || '').toLowerCase().includes(q);
+                    const matchCat = (t.category || '').toLowerCase().includes(q);
+                    if (!matchTitle && !matchCat) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('ledger-count').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                feed.innerHTML = `
+                    <div class="empty-state">
+                        <p>No matching transactions found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(tx => {
+                const catObj = CATEGORIES.find(c => c.id === tx.category) || { color: '#64748b' };
+                const isPositive = tx.type === 'income';
+                const sign = isPositive ? '+' : '-';
+                const amtClass = isPositive ? 'income' : 'expense';
+
+                const item = document.createElement('div');
+                item.className = 'tx-item';
+                item.innerHTML = `
+                    <div class="tx-left">
+                        <span class="tx-dot" style="background:${catObj.color};"></span>
+                        <div class="tx-details">
+                            <h4>${escapeHtml(tx.title)}</h4>
+                            <p>
+                                <span>${tx.date}</span> &middot;
+                                <span class="cat-tag">${tx.category}</span>
+                                <span>&middot; ${tx.payment || 'UPI'}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="tx-amount ${amtClass}">${sign}₹ ${parseFloat(tx.amount).toLocaleString('en-IN')}</span>
+                        <button class="btn-delete-tx" onclick="onDeleteClick('${tx.id}')" title="Delete record">&times;</button>
+                    </div>
+                `;
+                feed.appendChild(item);
+            });
+        }
+
+        window.onDeleteClick = function (id) {
+            deleteTx(id, renderDailyPage);
+        };
+
+        // Filter Buttons
+        document.querySelectorAll('[data-tx-filter]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-tx-filter]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.txFilter;
+                renderDailyPage();
+            });
+        });
+
+        // Search Input
+        document.getElementById('tx-search').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            renderDailyPage();
+        });
+
+        // Daily Limit Modal Controls
+        const limitModal = document.getElementById('daily-limit-modal');
+        const limitForm = document.getElementById('set-daily-limit-form');
+        const limitInput = document.getElementById('input-daily-limit');
+        const closeLimitBtn = document.getElementById('btn-close-limit-modal');
+        const cancelLimitBtn = document.getElementById('btn-cancel-limit');
+        const triggerLimitBtns = document.querySelectorAll('.trigger-limit-modal');
+
+        function openLimitModal() {
+            if (!limitModal) return;
+            limitInput.value = getDailyLimit();
+            limitModal.classList.add('active');
+            setTimeout(() => {
+                limitInput.focus();
+                limitInput.select();
+            }, 120);
+        }
+
+        function closeLimitModal() {
+            if (!limitModal) return;
+            limitModal.classList.remove('active');
+        }
+
+        triggerLimitBtns.forEach(btn => btn.addEventListener('click', openLimitModal));
+        if (closeLimitBtn) closeLimitBtn.addEventListener('click', closeLimitModal);
+        if (cancelLimitBtn) cancelLimitBtn.addEventListener('click', closeLimitModal);
+        if (limitModal) {
+            limitModal.addEventListener('click', (e) => {
+                if (e.target === limitModal) closeLimitModal();
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && limitModal && limitModal.classList.contains('active')) {
+                closeLimitModal();
+            }
+        });
+
+        if (limitForm) {
+            limitForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newLimit = parseFloat(limitInput.value);
+                if (!isNaN(newLimit) && newLimit > 0) {
+                    setDailyLimit(newLimit);
+                    closeLimitModal();
+                    renderDailyPage();
+                }
+            });
+        }
+
+        initAddExpenseModal(renderDailyPage);
+        renderDailyPage();
+    </script>
+</body>
+
+</html>
