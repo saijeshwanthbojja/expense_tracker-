@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# Raw/intermediate Kaggle datasets
+data/kaggle/*.zip
+data/kaggle/train.csv
+data/kaggle/test.csv
+data/kaggle/sample_submission.csv
+data/kaggle/final_dataset_v2.csv
+
+# Private user expense exports (keep folder structure and README)
+data/user-expenses/*
+!data/user-expenses/.gitkeep
+!data/user-expenses/README.md
+
+# Jupyter / Editors / OS
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+Thumbs.db
